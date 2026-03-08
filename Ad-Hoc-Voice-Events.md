@@ -48,6 +48,15 @@ When a voice channel is bound without a specific game (general lobby), the bot:
 - Groups players by detected game
 - Creates separate ad-hoc events per game
 
+## Participant Roster
+
+The Discord embed for an ad-hoc event displays a running list of **all participants** who joined during the session:
+
+- **Active participants** (currently in voice) are shown with their normal Discord mention
+- **Departed participants** (left the voice channel) remain in the roster with ~~strikethrough~~ formatting
+
+This provides a complete picture of who participated in the session, even after players leave. The participant count in the embed header reflects only currently-active players.
+
 ## Live Status
 
 Ad-hoc voice events appear with a "LIVE" badge throughout the application:
