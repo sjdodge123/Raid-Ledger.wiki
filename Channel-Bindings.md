@@ -75,6 +75,36 @@ Lists all active channel bindings in the server with their type, game, and behav
 
 When you create a new binding that conflicts with an existing one (same guild + same game/behavior), the old binding is automatically replaced. The bot will notify you which channels were replaced.
 
+## Per-Lineup Channel Override
+
+Community Lineups can route their embeds to a dedicated channel without rebinding globally. Useful when a lineup is themed or segmented from the main event flow.
+
+### How to Set
+
+In the **Start Lineup** modal, the **Post embeds to** dropdown lists every text channel where the bot has `View Channel` + `Send Messages` + `Embed Links`. The default option — "Use community default channel" — preserves the current behavior (falls back to the guild-bound lineup channel, then the default announcement channel).
+
+The override is set once at creation and is **immutable** after the lineup exists. The active override is shown as a `#channel-name` pill on the lineup detail page header.
+
+### Dispatch Behavior
+
+When an override is set, every lineup lifecycle embed posts there:
+- Lineup created / building opens
+- Nomination milestones (25/50/100%)
+- Voting opens
+- Decided / matches found
+- Scheduling poll opens
+- Event created
+
+### Fallback on Lost Permissions
+
+If the bot loses `Send Messages` or `Embed Links` on the override channel (or the channel is deleted) mid-lineup, the next dispatch:
+1. Detects the missing permission at dispatch time.
+2. Logs a single warning per `(lineupId, channelId)` pair (dedup'd to avoid log spam).
+3. Falls back to the guild-bound lineup channel → default announcement channel chain.
+4. Leaves the override ID untouched on the row — if the bot regains permission, later dispatches resume using the override automatically.
+
+The operator-scoped `GET /discord/channels?permissions=postable` endpoint backs the picker and can be reused by other admin tools that need a permission-filtered channel list.
+
 ## Next Steps
 
 - [Discord Bot Setup](Discord-Bot-Setup) — Full bot configuration
