@@ -72,6 +72,22 @@ Use `/event plan` in Discord or the web planning form to:
 2. Community members vote on preferred times
 3. The best time is automatically selected
 
+### Scheduling Poll page (unified composite)
+
+The scheduling poll page (`/community-lineup/:lineupId/schedule/:matchId`) is **one component with two entry points**:
+
+- **From a lineup match** (after the Decide phase): shows the 4-phase progress ribbon (Nominate → Vote → Decide → Schedule) and, when the lineup has multiple matches, a "Match N of M" badge plus a "Next: <game>" hint.
+- **Standalone** (the **Schedule a Game** button on /events): no phase ribbon — a "🗓 Scheduling Poll · started by you" badge with an operator-perspective subline ("You invited N members · X of N have voted on times so far").
+
+Both modes share the same layout:
+
+- A sticky hero card at the top. Inside it, on one row: the game reference (cover + name — click it to open the game's detail page) on the left, and the submit button ("Submit my times" / "Lock this time" / "Change my times") on the right. The organizer also sees a **Cancel Poll** control and, when a minimum-vote threshold is set, a compact "X/Y voted · unlocks at majority" progress bar.
+- A **group-availability heatmap** auto-populated from each invited member's saved [Game Time](Events-and-Scheduling) profile availability — no per-poll re-painting. Click a cell to pre-fill a suggested time.
+- A **suggested-times** list: every member gets a **+ Vote** toggle per row; the organizer additionally gets a **Lock this time →** action per row (gated by the majority-vote threshold, with an early-lock confirmation) that creates/reschedules the event.
+- A **Suggest another time** field to add new candidate slots.
+
+Submitting your times marks you "done" for this poll; the hero shifts to a waiting state until the group finishes or the organizer locks a time.
+
 ## Signups
 
 Users can set one of three signup statuses:
