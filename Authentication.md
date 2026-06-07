@@ -36,6 +36,16 @@ Magic links provide passwordless navigation from Discord to the web app:
 
 > **Note:** Auto-authentication for users who are not already logged in is not yet implemented. Users who aren't logged in will be redirected to the login page. This is tracked as a planned improvement.
 
+## Sessions and Sign-In Persistence
+
+Raid Ledger keeps you signed in across visits without forcing a daily re-login.
+
+- **Short-lived access token + long-lived refresh:** after you sign in, the app holds a 1-hour access token plus a secure, `httpOnly` refresh cookie. When the access token expires the app silently exchanges the refresh cookie for a new one in the background — you never see a login screen for a merely-expired token.
+- **Session length:** the refresh cookie lasts **60 days by default** and slides forward on every use, so normal day-to-day activity keeps you signed in indefinitely. Admins can change this under **Admin → Settings → Session Length** (1–365 days).
+- **Silent Discord re-auth:** if your session does lapse and you originally signed in with Discord, the app makes one quiet Discord re-authorization attempt before showing the login screen — usually signing you straight back in with no clicks.
+- **Logging out** clears your session on that device immediately (other devices stay signed in). **Account deactivation** (e.g. leaving the Discord server) revokes every session on all devices at once.
+- **Security:** refresh tokens are rotated on every use and stored only as a hash on the server; reusing an old token immediately revokes the whole session family. The raw token never leaves the `httpOnly` cookie.
+
 ## User Roles
 
 | Role | Permissions |
