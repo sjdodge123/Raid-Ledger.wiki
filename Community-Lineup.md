@@ -89,6 +89,28 @@ operator manually archives it), it moves to archived. Archived lineups
 remain viewable but no longer accept nominations or votes. Aborted
 lineups also land here with an "Aborted by {operator}" notation.
 
+## Participants
+
+Every lineup phase (Nominating, Voting, Decided, Archived — including
+the aborted fallback header) shows a **Participants** button in the
+hero, visible to all viewers. Clicking it opens a read-only roster
+modal listing everyone involved in the lineup with avatar, display
+name, role, and per-phase status.
+
+- **Role** — Organizer (creator), Nominator, or Member, with
+  Organizer > Nominator > Member precedence when one person qualifies
+  for more than one.
+- **Status** — Voted, Nominated, or Waiting (eligible but no action
+  yet), derived live from nominations and votes.
+- **Public lineups** list the deduped union of the creator, every
+  nominator, and every voter.
+- **Private lineups** list the creator plus the invited members.
+  Deactivated users are excluded everywhere.
+
+The modal is keyboard-accessible (focus is trapped while open, Esc
+closes and returns focus to the button) and the roster refetches each
+time it opens.
+
 ## Tiebreaker Modes
 
 When voting ends with two or more games tied for the top spot, the
