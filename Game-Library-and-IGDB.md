@@ -44,6 +44,16 @@ The IGDB catalog is included in the Docker image. No external API calls are need
 - Genre metadata
 - Platform information
 
+## Co-Op Data (Co-Optimus)
+
+Games can be enriched with editorial co-op facts from [Co-Optimus](https://www.co-optimus.com): max online / couch / LAN player counts, split-screen, drop-in/drop-out, campaign co-op, and combo co-op. When a game has been synced:
+
+- The **game detail page** shows a "Co-Op Support" section — Core Features (Online / Local / LAN Play or System Link / Combo Co-Op (Local + Online)) and Co-Op Extras (Campaign Co-Op, Drop In/Drop Out, Split-Screen, Downloadable Only). Every enriched page carries a "Co-op data from Co-Optimus" credit linking to that game's Co-Optimus page.
+- **Game cards** on the library page show a compact co-op badge (e.g. "👥 4 online") when the game supports online or couch co-op.
+- Games Co-Optimus has been asked about but has no entry for show "No co-op support reported"; games never synced show nothing.
+
+Setup is permission-first: enrichment is disabled until an allowlisted user-agent (granted by the Co-Optimus site owner) is entered under **Admin → Settings → Integrations → Co-Optimus**. Once configured and verified with Test, co-op data syncs weekly (or on demand from Admin → Scheduled Jobs). A separate "Show editorial prose" toggle (default off) controls whether Co-Optimus's written "The Co-Op Experience" blurb and description render on detail pages — leave it off unless prose reuse has been agreed.
+
 ## Next Steps
 
 - [Events and Scheduling](Events-and-Scheduling) — Create events for specific games
