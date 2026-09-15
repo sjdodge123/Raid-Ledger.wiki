@@ -1,71 +1,54 @@
 # Plugin System
 
-Raid Ledger uses a plugin architecture to extend functionality. Plugins are NestJS modules that register themselves with the plugin host and provide capabilities through extension points.
+Optional integrations ship as plugins. A plugin bundles a set of capabilities (a login method, a character importer, game content, scheduled jobs, AI features), the settings it needs, and an entry in the **Integrations** sidebar where you configure it. Plugins are installed and switched on from the admin panel; anything a plugin adds stays hidden until it is active.
 
-## Architecture
+## Managing Plugins
 
-- **Plugin Host** — The core module that manages plugin registration, activation, and lifecycle
-- **Plugin Manifest** — Each plugin declares its capabilities, settings, and integrations
-- **Extension Points** — Defined interfaces that plugins implement (auth providers, content providers, cron registrars, etc.)
-- **Plugin Admin** — Web UI for enabling/disabling plugins and configuring their settings
+1. Go to **Admin → Settings → Integrations → Manage Plugins**.
+2. Each card shows the plugin's name, version, description and status.
+3. **Install** registers the plugin; **Activate** turns its features on; **Deactivate** turns them off without losing settings; **Uninstall** (with a confirmation) removes it.
+4. Configure credentials from the plugin's own page under **Integrations** (each active plugin adds one entry there).
+
+While a plugin is inactive, its web features and API routes are switched off (requests are refused, not just hidden), and its scheduled jobs do not run.
 
 ## Built-in Plugins
 
 ### Discord Authentication
 
-**Plugin ID:** `discord`
-
-Provides Discord OAuth2 authentication for login and account linking.
-
-**Capabilities:**
-- `auth-provider` — Discord OAuth login flow
-
-**Settings:**
-- `discord_client_id` — Discord application Client ID
-- `discord_client_secret` — Discord application Client Secret
-- `discord_callback_url` — OAuth callback URL
-
-**Configuration:** Set up via **Admin Settings** > **Integrations** > **Discord**.
+Discord OAuth for logging in and linking accounts. Its settings — application Client ID, Client Secret and callback URL — are managed under **Admin → Settings → Discord → Authentication** rather than a separate Integrations entry. See [Discord Bot Setup](Discord-Bot-Setup) and [Authentication](Authentication).
 
 ### World of Warcraft (Blizzard)
 
-**Plugin ID:** `blizzard`
+Battle.net API integration for World of Warcraft (retail, Classic Era, Burning Crusade Classic, Wrath Classic and the anniversary edition).
 
-Blizzard API integration for WoW character sync, realm data, and dungeon/raid content.
+What it adds once active:
 
-**Capabilities:**
-- `character-sync` — Sync WoW characters from Battle.net
-- `content-provider` — Boss encounter data, dungeon quests
-- `cron-registrar` — Scheduled data refresh jobs
+- **Character import** — on your profile, import a character from Battle.net by name, realm and region instead of typing it in; refresh it later to pull current gear and spec.
+- **Realm and instance data** — realm lists for the import form, dungeon and raid lists for event setup.
+- **Boss encounters and loot** — encounter and loot tables for raid instances.
+- **Dungeon quests** — quest chains per instance, and a per-event quest-progress tracker for the roster.
+- **Scheduled refresh** — a job that keeps boss data current (visible under **Admin → Settings → General → Scheduled Jobs**).
 
-**Settings:**
-- `blizzard_client_id` — Battle.net API Client ID
-- `blizzard_client_secret` — Battle.net API Client Secret
+**Configuration:** **Admin → Settings → Integrations → Blizzard API** — enter a Battle.net Client ID and Client Secret and use **Test** to confirm they work.
 
-**Features:**
-- Character sync from Battle.net
-- Boss encounter data for raids
-- Dungeon quest tracking
-- Automatic data refresh via scheduled cron jobs
+### AI Features
 
-**Configuration:** Set up via **Admin Settings** > **Integrations** > **Blizzard API**.
+Provider-agnostic language-model support for the app's AI features. Supported providers: Ollama (self-hosted), OpenAI, Anthropic Claude and Google Gemini; one is active at a time.
 
-## Plugin Lifecycle
+What it adds once active:
 
-1. **Registration** — Plugins register their manifest with the plugin host at startup
-2. **Activation** — Admins enable plugins through the admin panel
-3. **Configuration** — Plugin-specific settings are configured via integrations
-4. **Active Guard** — Plugin routes are protected by the `PluginActiveGuard` — disabled plugins return 404
+- **AI chat** — a conversational DM interface with the Discord bot (feature toggle).
+- **Dynamic discovery categories** — AI-generated rows on the game browse page that an admin approves or rejects before they show (feature toggle).
+- AI-assisted suggestions elsewhere in the app, such as lineup game suggestions — see [Community Lineup](Community-Lineup).
 
-## Managing Plugins
+**Configuration:** **Admin → Settings → Integrations → AI Features** — pick a provider, enter its API key (or the Ollama URL), choose a model, test the connection, and switch the individual features on. Usage statistics are shown on the same page.
 
-1. Go to **Admin Settings** > **Plugins**
-2. View installed plugins with their status
-3. Enable or disable plugins as needed
-4. Configure plugin-specific settings via the integrations panel
+## For Developers
+
+A plugin declares a manifest (id, name, version, capabilities, the settings keys it owns, the game slugs it applies to, and its Integrations entries) and implements one or more extension points: an auth provider / login method, a character-sync adapter, a content provider, a data enricher, a settings provider, or a cron registrar. Core features look adapters up from the plugin registry at runtime, so a game with no plugin simply has no character import or content.
 
 ## Next Steps
 
-- [Discord Bot Setup](Discord-Bot-Setup) — Configure the Discord integration
-- [Authentication](Authentication) — Login methods
-- [Configuration Reference](Configuration-Reference) — All settings
+- [Discord Bot Setup](Discord-Bot-Setup) — configure the Discord integration
+- [Authentication](Authentication) — login methods
+- [Configuration Reference](Configuration-Reference) — all settings
