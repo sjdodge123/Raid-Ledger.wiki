@@ -30,16 +30,16 @@ Migration snapshots are not auto-rotated and should be cleaned up manually when 
 
 ```bash
 # Daily backups
-docker exec raid-ledger-api ls /data/backups/daily/
+docker exec raid-ledger ls /data/backups/daily/
 
 # Migration snapshots
-docker exec raid-ledger-api ls /data/backups/migrations/
+docker exec raid-ledger ls /data/backups/migrations/
 ```
 
 ### Copy a Backup to the Host
 
 ```bash
-docker cp raid-ledger-api:/data/backups/daily/raid_ledger_2024-01-15_020001.dump ./restore.dump
+docker cp raid-ledger:/data/backups/daily/raid_ledger_2024-01-15_020001.dump ./restore.dump
 ```
 
 ## Restoring a Backup

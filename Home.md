@@ -5,10 +5,13 @@ A unified dashboard for gaming communities — plan raids and events, track sche
 ## Quick Start
 
 ```bash
-docker run -d -p 80:80 ghcr.io/sjdodge123/raid-ledger:main
+docker run -d --name raid-ledger --restart unless-stopped \
+  -p 8080:80 -v raid-ledger-data:/data \
+  -e ADMIN_PASSWORD=choose-a-real-password \
+  ghcr.io/sjdodge123/raid-ledger:main
 ```
 
-Check the container logs for your initial admin credentials, then open [http://localhost](http://localhost).
+Then open `http://<your-host>:8080/login`, choose **Sign in with username instead**, and log in as `admin@local` with that password. Three required steps in total — see [Getting Started](Getting-Started).
 
 ## Documentation
 

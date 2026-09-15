@@ -1,84 +1,90 @@
 # Getting Started
 
+Everything (app, PostgreSQL, Redis) runs from **one container**. Nothing needs configuring before the first start; you only choose a port and an admin password. Three steps and you are done.
+
 ## Requirements
 
-- Docker installed on your system
-- A machine with at least 1 GB of RAM
-- Port 80 available (or configure a custom port)
+- Docker (Docker Compose, Portainer, Synology Container Manager and unRAID all work)
+- 1 GB of RAM (2 GB recommended)
+- One free host port (80 is fine on a plain server; NAS devices usually own 80 and 443, so use something like 8080)
 
-## Quick Deploy
+## Step 1: Run the container
 
-Run a single command to start Raid Ledger:
+Paste this stack (Portainer → Stacks → Add stack, or `docker compose up -d`):
+
+```yaml
+services:
+  raid-ledger:
+    image: ghcr.io/sjdodge123/raid-ledger:main
+    container_name: raid-ledger
+    restart: unless-stopped
+    ports:
+      - "8080:80"                 # <any free host port>:80 — the container always listens on 80
+    volumes:
+      - raid-ledger-data:/data    # a NAMED volume — not a host folder
+    environment:
+      ADMIN_PASSWORD: "choose-a-real-password"   # used when the admin account is first created
+
+volumes:
+  raid-ledger-data:
+```
+
+Or, without Compose:
 
 ```bash
-docker run -d -p 80:80 ghcr.io/sjdodge123/raid-ledger:main
+docker run -d --name raid-ledger --restart unless-stopped \
+  -p 8080:80 -v raid-ledger-data:/data \
+  -e ADMIN_PASSWORD=choose-a-real-password \
+  ghcr.io/sjdodge123/raid-ledger:main
 ```
 
-The container includes PostgreSQL, Redis, and the full application. No external services are required.
+The first start takes about a minute (database init, migrations). The container reports **healthy** once the app answers.
 
-## First Login
+Two things that matter:
 
-1. Check the container logs for your initial admin credentials:
+- **Use a named volume** (`raid-ledger-data:/data`), not a host folder. On NAS devices a bind mount keeps the host's own ACLs, the container's `chown` does not stick, and the app user cannot write to `/data`. The container refuses to start in that state and prints `❌ FATAL: /data is not writable by the app user (uid 1001).` — see [Troubleshooting](Troubleshooting).
+- **Map to container port 80.** The container always listens on 80 (`PORT` changes that); the host side is yours. `8080:8080` maps to nothing.
+
+## Step 2: Sign in as the admin
+
+Open `http://<your-host>:8080/login`, choose **Sign in with username instead**, and log in as **`admin@local`** with the password you set in `ADMIN_PASSWORD`.
+
+If you did not set one, a random password was generated and printed **once**, in the first screen of the container log:
 
 ```
-docker logs $(docker ps -q --filter ancestor=ghcr.io/sjdodge123/raid-ledger:main)
+docker logs raid-ledger | head -80
 ```
 
-Look for the credentials block:
-
 ```
-+============================================================+
-|          INITIAL ADMIN CREDENTIALS                          |
-+============================================================+
-|  Email:    admin@local                                      |
-|  Password: xK9mP2vL...                                     |
-+------------------------------------------------------------+
-|  Save this password! It will not be shown again.            |
-+============================================================+
+========================================================
+  INITIAL ADMIN CREDENTIALS
+========================================================
+  Email:    admin@local
+  Password: xK9mP2vL...
+========================================================
 ```
 
-2. Open [http://localhost](http://localhost) in your browser
-3. Log in with the email `admin@local` and the password from the logs
+Lost it? Start the container **once** with `RESET_PASSWORD=true` and `ADMIN_PASSWORD=<your choice>`, log in, then remove `RESET_PASSWORD`. (`ADMIN_PASSWORD` on its own does nothing once the account exists.)
 
-## Setup Wizard
+### Setup wizard
 
-On first login, you will be guided through the setup wizard:
+On first login you are guided through a short wizard: secure the admin account (change the password, optionally link your Discord account), name your community and pick its timezone, and enable integrations. You can skip any step.
 
-1. **Secure Account** — Change the default admin password and optionally link your Discord account for avatar sync
-2. **Community** — Set your community's display name and default timezone
-3. **Plugins** — Enable integrations (Discord bot, IGDB game catalog, Blizzard API, etc.)
-4. **Done** — Summary and next steps
+## Step 3: Connect Discord
 
-You can skip any step, but skipping the password change will show a security warning.
+This lets your community sign in and powers the bot. All of it happens in the app — nothing goes in the container config. Full details: [Discord Bot Setup](Discord-Bot-Setup).
 
-## Reset Admin Password
+1. In the [Discord Developer Portal](https://discord.com/developers/applications) create an application. On its **Bot** tab click **Reset Token** and copy the token; under **Privileged Gateway Intents** enable **Presence**, **Server Members** and **Message Content**.
+2. In Raid Ledger open **Admin Settings → Discord → Connection**, paste the bot token, save.
+3. Use the **invite URL shown on that page** to add the bot to your server (it requests exactly the permissions this version needs).
+4. Open **Admin Settings → Discord OAuth** and follow the in-app instructions so members can sign in with Discord.
 
-If you lose your admin password, restart the container with the `ADMIN_PASSWORD` environment variable:
+**That is the whole setup.** Members sign in with Discord; `admin@local` stays as your break-glass account.
 
-```bash
-docker run -e ADMIN_PASSWORD=mynewpassword -p 80:80 ghcr.io/sjdodge123/raid-ledger:main
-```
-
-This updates the admin password on every startup when the variable is set.
-
-## Custom Port
-
-To run on a different port (e.g., 8080):
-
-```bash
-docker run -d -p 8080:80 ghcr.io/sjdodge123/raid-ledger:main
-```
-
-## Data Persistence
-
-Data is stored in a Docker volume by default. To use a named volume for easier management:
-
-```bash
-docker run -d -p 80:80 -v raid-ledger-data:/data ghcr.io/sjdodge123/raid-ledger:main
-```
+> **Want to look around first?** Demo data can be installed (and removed) from the **Admin Panel**, so you can explore a fully populated community before wiring up Discord.
 
 ## Next Steps
 
-- [Discord Bot Setup](Discord-Bot-Setup) — Connect the Discord bot
-- [Configuration Reference](Configuration-Reference) — All environment variables
-- [Events and Scheduling](Events-and-Scheduling) — Start creating events
+- [Discord Bot Setup](Discord-Bot-Setup) — the bot, its permissions and slash commands
+- [Configuration Reference](Configuration-Reference) — the (all optional) environment variables and admin settings
+- [Events and Scheduling](Events-and-Scheduling) — start creating events

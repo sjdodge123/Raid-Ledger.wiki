@@ -10,7 +10,7 @@ The default authentication method. Users log in with an email and password.
 
 - The initial admin account is created automatically on first startup (`admin@local`)
 - The admin password is displayed in the container logs on first run
-- Passwords can be reset via the `ADMIN_PASSWORD` environment variable
+- Lost the admin password? Start the container once with `RESET_PASSWORD=true` and `ADMIN_PASSWORD=<new>` — see [Troubleshooting](Troubleshooting)
 
 ### Discord OAuth
 

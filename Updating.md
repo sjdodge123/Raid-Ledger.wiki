@@ -12,16 +12,15 @@ docker pull ghcr.io/sjdodge123/raid-ledger:main
 
 ### Restart the Container
 
+With Compose / Portainer: **pull and redeploy the stack** — the named volume keeps your data. By hand:
+
 ```bash
-# Stop the current container
-docker stop raid-ledger-api
+# Stop and remove the current container (data is preserved in the volume)
+docker stop raid-ledger && docker rm raid-ledger
 
-# Remove the old container (data is preserved in the volume)
-docker rm raid-ledger-api
-
-# Start with the new image
-docker run -d --name raid-ledger-api \
-  -p 80:80 \
+# Start with the new image (same port mapping and volume as before)
+docker run -d --name raid-ledger --restart unless-stopped \
+  -p 8080:80 \
   -v raid-ledger-data:/data \
   ghcr.io/sjdodge123/raid-ledger:main
 ```
@@ -36,7 +35,7 @@ docker run -d \
   -v /var/run/docker.sock:/var/run/docker.sock \
   containrrr/watchtower \
   --schedule "0 0 5 * * *" \
-  raid-ledger-api
+  raid-ledger
 ```
 
 This checks for updates daily at 5 AM and automatically restarts the container with the new image.
@@ -63,7 +62,7 @@ If an update causes issues:
 3. Run the previous image version:
 
 ```bash
-docker run -d -p 80:80 \
+docker run -d --name raid-ledger -p 8080:80 \
   -v raid-ledger-data:/data \
   ghcr.io/sjdodge123/raid-ledger:sha-<previous-commit>
 ```

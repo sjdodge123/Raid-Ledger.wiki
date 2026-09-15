@@ -29,19 +29,14 @@ Raid Ledger includes a built-in Discord bot that provides slash commands, event 
 ## Step 3: Configure in Raid Ledger
 
 1. Log in to Raid Ledger as an admin
-2. Go to **Admin Settings** > **Integrations** > **Discord**
-3. Enter your **Client ID** and **Client Secret**
-4. The bot token is configured via the `DISCORD_BOT_TOKEN` environment variable:
-
-```bash
-docker run -d -p 80:80 \
-  -e DISCORD_BOT_TOKEN=your-bot-token-here \
-  ghcr.io/sjdodge123/raid-ledger:main
-```
+2. Go to **Admin Settings → Discord → Connection**, paste the **bot token** from Step 2, and save. (The token lives in the app's encrypted settings — there is no environment variable for it.)
+3. Go to **Admin Settings → Discord OAuth** and enter the **Client ID** and **Client Secret** from Step 1 so members can sign in with Discord.
 
 ## Step 4: Invite the Bot to Your Server
 
-Use the OAuth2 URL generator in the Discord Developer Portal with the permissions listed below, or construct the URL manually using a [permissions calculator](https://discordapi.com/permissions.html).
+Use the **invite URL shown on the Connection page**. Do not hand-build an OAuth2 URL: the one the app generates is derived from the application's own required-permission list, so it always requests exactly what the current version needs. Discord grants a bot's permissions at install time — if the Connection page later reports a missing permission, open the invite URL again and re-authorise; the bot keeps its channel bindings.
+
+For reference, the permissions and intents it asks for:
 
 ### Required Bot Permissions
 
@@ -158,7 +153,7 @@ Run `/playing` without arguments to clear the override.
 ## Troubleshooting
 
 - **Commands not showing up:** It can take up to an hour for slash commands to propagate. Try restarting the container.
-- **Bot not responding:** Check that the `DISCORD_BOT_TOKEN` environment variable is set and the bot is online in your server.
+- **Bot not responding:** Check that the token is saved under **Admin Settings → Discord → Connection** and the bot shows online in your server.
 - **Permission errors:** Ensure the bot has the required permissions listed above.
 
 ## Next Steps
