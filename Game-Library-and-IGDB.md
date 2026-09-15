@@ -1,61 +1,165 @@
 # Game Library and IGDB
 
-Raid Ledger includes a built-in game catalog powered by IGDB (Internet Game Database) with over 200,000 games.
+Raid Ledger keeps a game library built from IGDB (the Internet Game
+Database), enriched with live deal prices from IsThereAnyDeal, ownership and
+playtime from linked Steam accounts, and co-op facts from Co-Optimus. The
+library feeds events, channel bindings, the Community Lineup's Common Ground
+suggestions, and the LFG board.
 
-## Game Catalog
+## The Games Page
 
-The game catalog is pre-populated with games from IGDB. Each game includes:
-- **Name** — Official game title
-- **Cover Art** — Game cover image
-- **Genres** — Genre classifications for filtering
-- **Summary** — Game description
+**Games** in the top navigation opens the library.
 
-## Browsing Games
+### Discover rows
 
-### Web App
+The top of the page is a set of horizontal rows built from your community's
+own data:
 
-Navigate to the **Games** page to browse the catalog:
-- **Search** — Type to filter by game name
-- **Genre Filter** — Filter by genre (RPG, FPS, Strategy, etc.)
-- **Game Pages** — Click a game to see its dedicated page with events and players
+- **Your Community Has Been Playing** — the last 14 days of Discord
+  presence, Steam playtime and attended events, ranked by how many members
+  played.
+- **Your Community Wants to Play** — games members have hearted.
+- **Most Wishlisted** — from linked Steam wishlists.
+- **Trending Multiplayer**, **Highest Rated**, **Recently Released** — from
+  IGDB.
+- **Best Price**, **Most Played Games On Sale**, **Community Wishlisted On
+  Sale** — from the stored IsThereAnyDeal prices; rows are seasonal-sale
+  aware.
+- Admin-curated **dynamic categories** appear above the static rows when
+  approved (see [Dynamic categories](#dynamic-categories)).
+
+### Game library
+
+Below the rows is the full library with:
+
+- **Search** by name.
+- **Genre** pills — Adventure, Fighting, Indie, MMORPG, MOBA, RPG, Racing,
+  Shooter, Simulator, Sport, Strategy.
+- **Player count** — 2, 3, 4, 5+. The player-count badge on a game card is
+  itself a filter.
+- **Co-op** filters — Co-op campaign, Couch co-op, LAN co-op, Split-screen
+  (from Co-Optimus data).
+- An **LFG** chip that narrows the library to games players are looking
+  for, plus a "players are looking" grid — see
+  [Looking for Group](Community-Lineup#looking-for-group-lfg).
+
+Filters live in the URL, so a filtered view can be shared. On phones the
+filters collapse into a toolbar.
+
+### Game pages
+
+Click a game to open its page:
+
+- **Want to Play** hearts the game (**Remove from List** takes it back).
+  Games you have real playtime in are auto-hearted and labelled as such.
+- **Price** — best current price, an **On Sale** badge and **View on
+  Steam** when IsThereAnyDeal is configured.
+- **Co-Op Support** — see [Co-op data](#co-op-data-co-optimus).
+- **Players**, **Platforms**, **Game Modes**, **Crossplay** from IGDB.
+- **Community Activity** — who played this month and who is playing right
+  now.
+- **Upcoming Events** for the game, **Screenshots**, **Trailers**, and
+  **Live on Twitch** streams.
+- The game's **Taste Profile** — the same axes as a player's profile,
+  aggregated from the community's play signals (see
+  [Analytics and Metrics](Analytics-and-Metrics)).
+- A **Looking for group** toggle and a banner linking to the game's LFG
+  group.
 
 ### Discord
 
-Games are available via autocomplete in slash commands:
-- `/event create game:` — Type to search games
-- `/bind game:` — Type to search games
-- `/playing game:` — Type to search games
+Games autocomplete in slash commands: `/event create game:`,
+`/bind game:`, `/playing game:` and `/lfg game:`.
 
-## Game Registry
+Pasting a Steam store link in a channel the bot reads prompts you with
+**Interested / Not Interested / Always Auto-Interest**; while a Community
+Lineup is nominating it offers **Nominate** instead.
 
-The game registry tracks which games your community actively plays. Games appear in the registry when:
-- An event is created for that game
-- A channel binding is configured for that game
+## Data Sources and Setup
 
-## Game Time
+All integrations live under **Admin → Settings → Integrations**. Each has an
+enable toggle and a **Test** action; each background sync appears under
+**Admin → Settings → General → Cron Jobs**, where it can be run on demand.
 
-Each user's profile shows their "Game Time" — a breakdown of which games they've played and how much time they've spent in events for each game.
+### IGDB / Twitch
 
-## IGDB Integration
+**Enable game discovery and live stream integration.** IGDB is accessed
+with Twitch developer credentials, which also power the **Live on Twitch**
+section on game pages. The library is refreshed on a schedule (every six
+hours) and popular games can be pulled in on demand. Games created from
+other sources (Steam links, IsThereAnyDeal) are back-filled with IGDB
+metadata and de-duplicated by name.
 
-The IGDB catalog is included in the Docker image. No external API calls are needed for basic game lookups. The catalog includes:
-- Game names and IDs
-- Cover art URLs
-- Genre metadata
-- Platform information
+### IsThereAnyDeal
 
-## Co-Op Data (Co-Optimus)
+**Enable game deal tracking and price comparison via ITAD.** Game search
+uses IsThereAnyDeal first and enriches results with IGDB. Prices are
+stored and refreshed by a sync every four hours, so the Games page never
+calls the deal API while you browse.
 
-Games can be enriched with editorial co-op facts from [Co-Optimus](https://www.co-optimus.com): max online / couch / LAN player counts, split-screen, drop-in/drop-out, campaign co-op, and combo co-op. When a game has been synced:
+### Steam
 
-- The **game detail page** shows a "Co-Op Support" section — Core Features (Online / Local / LAN Play or System Link / Combo Co-Op (Local + Online)) and Co-Op Extras (Campaign Co-Op, Drop In/Drop Out, Split-Screen, Downloadable Only). Every enriched page carries a "Co-op data from Co-Optimus" credit linking to that game's Co-Optimus page.
-- **Game cards** on the library page show a compact co-op badge (e.g. "👥 4 online") when the game supports online or couch co-op.
-- Games Co-Optimus has been asked about but has no entry for show "No co-op support reported"; games never synced show nothing.
+**Enable Steam account linking and game library sync.** Members link Steam
+from **Profile → Integrations** (and during onboarding). Linking pulls the
+member's library, playtime and wishlist; **Sync** buttons on the profile
+refresh them. A private Steam profile is reported as a sync error rather
+than silently returning an empty library.
 
-Setup is permission-first: enrichment is disabled until an allowlisted user-agent (granted by the Co-Optimus site owner) is entered under **Admin → Settings → Integrations → Co-Optimus**. Once configured and verified with Test, co-op data syncs weekly (or on demand from Admin → Scheduled Jobs). A separate "Show editorial prose" toggle (default off) controls whether Co-Optimus's written "The Co-Op Experience" blurb and description render on detail pages — leave it off unless prose reuse has been agreed.
+What Steam data feeds:
+
+- **Owned by your group** and **Min owners** in the Community Lineup.
+- **Most Wishlisted** and the on-sale discover rows.
+- Auto-hearting games you actually play, and player taste profiles.
+- The **Steam library** and **wishlist** sections on a member's profile.
+
+### Co-op data (Co-Optimus)
+
+Games can be enriched with editorial co-op facts from
+[Co-Optimus](https://www.co-optimus.com): max online / couch / LAN player
+counts, split-screen, drop-in/drop-out, campaign co-op, combo co-op and
+downloadable-only. When a game has been synced:
+
+- The game page shows a **Co-Op Support** section — Online Co-Op, Local
+  Co-Op, LAN, Campaign Co-Op, Drop In/Drop Out, Split-Screen, Downloadable
+  Only — with a "From Co-Optimus" credit linking to that game's page.
+- Game cards show a compact co-op badge, and the library's co-op filters
+  use the same data.
+- Games Co-Optimus has been asked about but has no entry for show "Not
+  Supported"; games never synced show nothing.
+
+Setup is permission-first: enrichment stays off until an allowlisted
+user-agent (granted by the Co-Optimus site owner) is entered under
+**Integrations → Co-Optimus**. Once configured and verified with **Test**,
+co-op data syncs weekly (under **Data Sync** in Cron Jobs, or on demand). A
+separate "Show editorial prose" toggle (default off) controls whether
+Co-Optimus's written "The Co-Op Experience" blurb renders on game pages —
+leave it off unless prose reuse has been agreed.
+
+### Dynamic categories
+
+With an AI provider configured (**Admin → Settings → Plugins → AI**), a
+weekly job proposes new discover rows from what the community is playing.
+Proposals appear in the same AI panel as **Pending** cards; admins
+**Approve**, **Reject**, or edit a category's title, and can **Regenerate**
+on demand. Approved categories show at the top of the Games page until they
+expire.
+
+## Watched Games
+
+**Profile → Gaming → Watched Games** lists the games you have hearted and
+holds the **auto-heart** toggle: when on (Discord must be linked), games
+you are seen playing are hearted for you. Hearts drive **Your Community
+Wants to Play**, Common Ground suggestions and LFG player suggestions.
+
+## Game Availability ("Game Time")
+
+Your weekly availability — used by scheduling polls and the LFG overlap
+strip — lives at **Profile → Gaming → Game Time**. It is described under
+[Events and Scheduling](Events-and-Scheduling).
 
 ## Next Steps
 
 - [Events and Scheduling](Events-and-Scheduling) — Create events for specific games
 - [Channel Bindings](Channel-Bindings) — Bind channels to games
-- [Analytics and Metrics](Analytics-and-Metrics) — Game popularity metrics
+- [Community Lineup](Community-Lineup) — Common Ground suggestions and the LFG board
+- [Analytics and Metrics](Analytics-and-Metrics) — Taste profiles and community insights
