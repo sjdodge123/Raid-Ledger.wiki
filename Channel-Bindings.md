@@ -1,112 +1,103 @@
 # Channel Bindings
 
-Channel bindings connect Discord channels to specific games, event series, or events. This enables targeted event announcements and voice channel activity monitoring.
+A channel binding tells the bot what a Discord channel is for: where to announce events for a game or series, which voice channels to watch for [Quick Play](Ad-Hoc-Voice-Events) sessions and attendance, and which forum hosts the LFG board. Bindings are created with `/bind` in Discord or from **Admin → Settings → Discord → Channels**; both describe the same settings in the same words.
 
-## Binding Types
+## Binding Purposes
 
-### Text Channel Bindings
+The purpose follows from the channel type and whether a game is attached — you never pick it separately in Discord.
 
-Text channels can be bound for **event announcements**:
+| Channel | Game | Purpose | What it does |
+|---------|------|---------|--------------|
+| Text | Yes | **Announcements** | Events for that game are announced here. |
+| Voice | Yes | **Activity Monitor** | The channel is watched for that game; everyone in it counts toward the game's Quick Play threshold and attendance. |
+| Voice | No | **General Lobby** | The channel is watched for any game; players are grouped by what Discord says they are playing. |
+| Forum | — | **LFG board** | The forum the bot posts one thread per forming LFG group into. |
 
-- **Game-specific:** Binds a text channel to a specific game. Events for that game are announced in the bound channel.
-- **General Lobby:** No game specified. The bot auto-detects games from Discord Rich Presence and routes announcements accordingly.
-- **Series:** Binds to a recurring event series (recurrence group). All instances of that series are announced in the channel.
-
-### Voice Channel Bindings
-
-Voice channels are bound for **activity monitoring**:
-
-- **Game-specific:** Monitors a voice channel for players of a specific game. Used by the ad-hoc voice event system.
-- **General Lobby:** Monitors any voice activity and auto-detects games via Discord Rich Presence.
+The pairs are enforced: a text channel can only carry announcements, a voice channel can only be a monitor or a lobby (and a monitor always needs a game), and a forum can only be the LFG board. A voice monitor that somehow lost its game shows an **Inert** badge on the Channels page with a one-click fix.
 
 ## Creating Bindings
 
-### Via Discord Slash Command
+### From Discord
 
 ```
-/bind game:"World of Warcraft"
+/bind game:"World of Warcraft"                  # this text channel announces WoW events
+/bind channel:#wow-voice game:"World of Warcraft"   # activity monitor for WoW
+/bind channel:#general-voice                    # general lobby, any game
 ```
 
-This binds the current channel to WoW. Options:
+Options:
 
-- `game` — Game name (autocomplete from IGDB catalog)
-- `channel` — Target channel (defaults to current)
-- `series` — Event series (recurrence group)
-- `event` — Specific event (for notification channel override or game reassignment)
+- `channel` — the text or voice channel to bind (defaults to the channel you run the command in)
+- `game` — game name, with autocomplete from the game library
+- `series` — an event series (recurring event); see below
+- `event` — a specific event; see "Per-event overrides"
 
-**Per-event binding** (overrides the default announcement channel for a specific event):
+The reply confirms the binding, its purpose and its current settings, and warns you if it **replaced** an existing binding on another channel. Adding a second Activity Monitor to a voice channel that already has one asks you to confirm first.
 
-```
-/bind event:"Friday Raid" channel:#raid-chat
-```
+### Series bindings
 
-### Via Web Admin Panel
-
-1. Go to **Admin Settings** > **Integrations** > **Channel Bindings**
-2. Click **Add Binding**
-3. Select the channel, type, and optional game/series filter
-
-## Removing Bindings
+A recurring series can have **two** bindings at once: a voice channel where its events are hosted and a text channel where they are announced.
 
 ```
-/unbind
+/bind series:"Friday Raid" channel:#raid-voice
+/bind series:"Friday Raid" channel:#raid-chat
 ```
 
-Removes the binding from the current channel. Use the `channel` option to unbind a different channel.
+A voice channel bound to a series does not assume the series' game — a variety-night series stays open to whatever the group is playing.
 
-## Listing Bindings
+### Per-event overrides
 
 ```
-/bindings
+/bind event:"Friday Raid" channel:#raid-chat        # announce this one event somewhere else
+/bind event:"Friday Raid" game:"Deep Rock Galactic" # reassign the event's game
+/bind event:"Friday Raid" channel:#other-voice      # move the event's voice channel
 ```
 
-Lists all active channel bindings in the server with their type, game, and behavior.
+You need permission to edit the event (its creator, or an operator/admin). `/unbind event:"Friday Raid"` clears the override.
 
-## Binding Behaviors
+### From the admin panel
 
-| Type | Game | Behavior |
-|------|------|----------|
-| Text | Specified | `game-announcements` — Events for that game post here |
-| Text | None | `general-lobby` — Auto-detect games, route announcements |
-| Voice | Specified | `game-voice-monitor` — Monitor for players of that game |
-| Voice | None | `game-voice-monitor` — Monitor any voice activity |
+1. Go to **Admin → Settings → Discord → Channels**.
+2. Under **Channel Bindings**, click **+ Add binding**, pick the channel and (optionally) a game, and save.
+3. Use **Edit** on any binding to change its settings (below), or delete it.
 
-## Binding Replacement
+## Binding Settings
 
-When you create a new binding that conflicts with an existing one (same guild + same game/behavior), the old binding is automatically replaced. The bot will notify you which channels were replaced.
+Voice bindings carry a few settings, editable from the admin form (they are shown in the `/bind` reply too):
 
-## Per-Lineup Channel Override
+- **Minimum players** — how many players it takes to open a Quick Play event. Default 2. Counted **per game** on a General Lobby, **in channel** on an Activity Monitor.
+- **Just Chatting** (General Lobby only) — count members whose game Discord cannot see as their own "in voice" group. Off by default.
+- **Auto-close after group empties** and its **grace period** (default 5 minutes) — closing is per event group, not per channel: other groups in the same lobby keep running.
+- **Notification channel** — where this binding's Quick Play messages post instead of the server default.
 
-Community Lineups can route their embeds to a dedicated channel without rebinding globally. Useful when a lineup is themed or segmented from the main event flow.
+## Removing and Listing
 
-### How to Set
+```
+/unbind                        # remove the binding on this channel
+/unbind channel:#wow-voice     # remove the binding on another channel
+/unbind series:"Friday Raid"   # remove only that series' binding from the channel
+/unbind event:"Friday Raid"    # clear a per-event override
+/bindings                      # list every binding on the server
+```
 
-In the **Start Lineup** modal, the **Post embeds to** dropdown lists every text channel where the bot has `View Channel` + `Send Messages` + `Embed Links`. The default option — "Use community default channel" — preserves the current behavior (falls back to the guild-bound lineup channel, then the default announcement channel).
+`/bindings` lists channel, purpose, game and series for each binding and links to the admin page.
 
-The override is set once at creation and is **immutable** after the lineup exists. The active override is shown as a `#channel-name` pill on the lineup detail page header.
+## Where Announcements Go
 
-### Dispatch Behavior
+Event announcements resolve in this order (shown on the Channels page as **Event Routing Priority**):
 
-When an override is set, every lineup lifecycle embed posts there:
-- Lineup created / building opens
-- Nomination milestones (25/50/100%)
-- Voting opens
-- Decided / matches found
-- Scheduling poll opens
-- Event created
+1. A game-specific (or series) binding — posts to that channel.
+2. The **Default Notification Channel** set on the Channels page.
+3. Nothing configured — the event page shows a warning and nothing is posted.
 
-### Fallback on Lost Permissions
+The same page also sets the **Default Voice Channel** (used for Discord Scheduled Events when an event has no voice channel of its own) and the **Lineup Channel**, where community-lineup embeds post. A lineup can also be given its own channel when it is started; see [Community Lineup](Community-Lineup).
 
-If the bot loses `Send Messages` or `Embed Links` on the override channel (or the channel is deleted) mid-lineup, the next dispatch:
-1. Detects the missing permission at dispatch time.
-2. Logs a single warning per `(lineupId, channelId)` pair (dedup'd to avoid log spam).
-3. Falls back to the guild-bound lineup channel → default announcement channel chain.
-4. Leaves the override ID untouched on the row — if the bot regains permission, later dispatches resume using the override automatically.
+## The LFG Board Forum
 
-The operator-scoped `GET /discord/channels?permissions=postable` endpoint backs the picker and can be reused by other admin tools that need a permission-filtered channel list.
+Turn on **Enable LFG board** under **Admin → Settings → Discord → Features** and the bot creates and manages a forum channel itself: one thread per forming group that members can +1 to join, the forum locked to bot-only posts (replies stay open). Bind an existing forum with `/bind channel:#your-forum` only if you want the board to live in a forum you already have.
 
 ## Next Steps
 
-- [Discord Bot Setup](Discord-Bot-Setup) — Full bot configuration
-- [Ad-Hoc Voice Events](Ad-Hoc-Voice-Events) — Voice activity monitoring
-- [Events and Scheduling](Events-and-Scheduling) — Event creation
+- [Ad-Hoc Voice Events](Ad-Hoc-Voice-Events) — what the voice bindings drive
+- [Discord Bot Setup](Discord-Bot-Setup) — bot token, intents and channel permissions
+- [Events and Scheduling](Events-and-Scheduling) — scheduled events and series
