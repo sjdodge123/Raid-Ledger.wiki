@@ -1,97 +1,106 @@
 # Roster Management
 
-The roster system manages event signups with support for role-based slot assignments, drag-and-drop management, bench tracking, and PUG (Pick-Up Group) invites.
+The roster turns signups into a lineup: role slots, automatic allocation, a bench that promotes itself, confirmation after changes, PUG (Pick-Up Group) invites and voice-based attendance.
 
 ## Roster Types
 
 ### Generic Roster
 
-Simple headcount tracking. Players sign up and are counted against the max attendees limit. No role assignments.
+A headcount. Signups fill **Player** slots up to the max-attendees cap; anything beyond that goes to the **Bench**.
 
 ### MMO Roster
 
-Role-based slot assignments for MMO-style content:
+Role-based slots for MMO-style content:
 
-- **Tank** — Frontline/defensive role
-- **Healer** — Support/healing role
-- **DPS** — Damage role
-- **Flex** — Can fill any role as needed
-- **Bench** — Available as backup
+- **Tank**, **Healer**, **DPS** — the core trinity
+- **Flex** — can fill any role
+- **Bench** — reserves, promoted when a slot opens
 
-Slot counts are configurable per event (e.g., 2 Tanks, 3 Healers, 15 DPS).
+Slot counts are set per event (for example 2 Tanks, 3 Healers, 15 DPS, 2 Bench). When the game has character classes, signups carry the player's character and preferred roles, and the roster shows class icons and professions.
+
+## Signing Up
+
+Players can sign up from:
+
+- The event page — **Sign Up for Event**, with a role picker on MMO rosters and a character card when the game has characters
+- The Discord announcement embed — **Sign Up / Tentative / Decline** buttons
+- A PUG invite link or DM
+
+What happens next is automatic:
+
+- **Auto-allocation** places the signup in a free slot that matches its role (on MMO rosters, rearranging other players' slots when that frees a better fit)
+- **Full roster** → the signup lands on the bench, from every signup method
+- **Tentative** signups hold a slot only while nobody confirmed needs it; a confirmed signup can displace a tentative one, who is told and moved to the bench
+- **Bench promotion** — when a slot opens and the event has **auto-unbench** on, the longest-waiting bench player is promoted after a short grace window and notified
+
+### Confirmation
+
+Every signup has a confirmation state — **Pending**, **Confirmed** or **Changed** — shown as a badge on the roster. Rescheduling an event resets everyone to *Pending*; players confirm again from the reschedule DM (**Confirm / Tentative / Decline**), from the event page, or by simply signing up again in Discord. Being placed in a real (non-bench) slot by the organizer also confirms a signup.
+
+### Leaving and departing
+
+- **Leave** (web) or **Decline** (Discord) frees the slot immediately
+- A player who drops out of the event's voice channel mid-event is marked **Departed** after a grace period so a brief disconnect does not cost them the slot; if they return they are restored and the roster is told
 
 ## Managing the Roster
 
-### Signing Up
+Organizers and admins manage the roster on the event page:
 
-Players can sign up from:
-- The web app event detail page
-- Discord invite links
-- PUG invite DMs
-
-### Role Assignment
-
-Event creators and admins can:
-- Assign players to specific role slots
-- Drag and drop players between slots
-- Move players to/from the bench
-- Swap two players' positions
-
-### Reassign Mode
-
-Click the **Reassign** button on the event detail page to enter reassign mode:
-1. Select a player to move
-2. Choose a target slot (empty or occupied)
-3. If the target is occupied, a swap is performed
-4. Click **Back** to exit reassign mode
+- **Click a slot to assign** — pick a player for an empty slot, or **Remove from slot** to send someone back to the unassigned bar
+- **Auto-Fill Roster** fills open slots from the unassigned and benched players by their preferred roles; **Clear All** empties the roster
+- **Auto-sub** on an empty slot promotes a benched player into it
+- **Remove from Event** removes a signup entirely
+- Admins can sign up, move and remove other members
 
 ### Viewing the Roster
 
-**Web app:** The event detail page shows the full roster with role breakdown.
+**Web app:** the event page lists every slot with its occupant, confirmation badge, class and professions, plus the bench and the unassigned players.
 
-**Discord:** Use the `/roster` command:
+**Discord:** use `/roster`:
 
 ```
 /roster event:"Friday Night Raid"
 ```
 
-The embed shows:
-- Role groups with player names
-- Slot counts per role (e.g., Tank 2/2)
-- Total signups vs max attendees
-- Link to the full roster in the web app
+The reply groups players by role with slot counts (Tank 2/2), totals against max attendees and a link to the event. Custom role emojis are used when the server has them.
 
-Custom role emojis are used when available in the Discord server.
+### Attendance
 
-## PUG (Pick-Up Group) System
+Attendance comes from Discord voice presence. While an event is live the event page shows who is in the voice channel; afterwards the **Event Metrics** page shows who attended, and organizers can correct a record to **Attended**, **No Show** or **Excused**. See [Analytics and Metrics](Analytics-and-Metrics).
 
-The PUG system lets event creators invite external players:
+## Invites and PUGs
 
-### Anonymous Invite Link
+### Inviting members
 
-```
-/invite event:"Raid Night"
-```
+**Invite** on the event page opens a search over your Discord server members; an invited member gets a DM with a link to the event.
 
-Generates a shareable tiny URL. Anyone who clicks it can join the event.
+### PUG (Pick-Up Group) invites
 
-### Named Invite
+PUGs are outside players who need a slot without an account:
 
-```
-/invite event:"Raid Night" user:@Player
-```
+- **Invite a PUG** on the event page names the player (Discord username, class and spec) and reserves a slot for them. Share the generated invite link; the PUG's status moves from **Invited** to **Claimed** to **Accepted** as they open and accept it. Links can be copied, regenerated or removed.
+- From Discord, `/invite event:"Raid Night"` returns a shareable link anyone can use to join, and `/invite event:"Raid Night" user:@Player` creates a named PUG slot and DMs that user.
 
-Creates a named PUG slot for the specified Discord user and triggers a DM invite.
+## Keeping the Roster Full
+
+The bot watches rosters that are not full and nudges the right people (details on [Notifications and Reminders](Notifications-and-Reminders)):
+
+- About **24 hours** before an event that still has open slots, members who follow the game but have not signed up get a recruitment DM and the channel embed is bumped
+- About **4 hours** before an MMO event, the organizer is warned which roles are still short
+- When a **full** event loses a player, the people who could fill the slot are told the slot is vacant (a 3-minute buffer swallows leave-and-rejoin flickers)
 
 ## No-Show Detection
 
-Raid Ledger tracks attendance and detects no-shows:
-- Players who signed up but didn't join are flagged
-- Absent players receive a DM notification
-- Event creators are notified with an option to PUG the empty slot
+No-shows are detected live from voice presence, in two phases:
+
+1. **5 minutes** after the start, signed-up players who are not in voice get a DM reminder to join
+2. **15 minutes** after the start, the organizer gets one DM listing who is still absent, noting that their slots are free to PUG
+
+A player who pressed **Running Late** gets more time (nudged at 20 minutes, reported at 30). No-show escalation is skipped when the roster was only partly filled to begin with.
 
 ## Next Steps
 
-- [Events and Scheduling](Events-and-Scheduling) — Creating events
-- [Ad-Hoc Voice Events](Ad-Hoc-Voice-Events) — Voice channel events
+- [Events and Scheduling](Events-and-Scheduling) — Creating events and setting up the roster
+- [Notifications and Reminders](Notifications-and-Reminders) — Every roster notification and when it fires
+- [Ad-Hoc Voice Events](Ad-Hoc-Voice-Events) — Voice channels and voice-detected sessions
 - [Analytics and Metrics](Analytics-and-Metrics) — Attendance tracking
