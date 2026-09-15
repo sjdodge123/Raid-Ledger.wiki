@@ -1,71 +1,68 @@
 # Authentication
 
-Raid Ledger supports multiple authentication methods for flexibility.
+Raid Ledger has two ways to sign in — Discord and a local username/password — plus long-lived sessions so you are not asked to log in every day. Admins manage roles and moderation from the User Management page.
 
 ## Login Methods
 
-### Local Authentication
+### Discord
 
-The default authentication method. Users log in with an email and password.
+Once the Discord plugin is configured (see [Discord Bot Setup](Discord-Bot-Setup)), **Continue with Discord** is the main button on the login page:
 
-- The initial admin account is created automatically on first startup (`admin@local`)
-- The admin password is displayed in the container logs on first run
-- Lost the admin password? Start the container once with `RESET_PASSWORD=true` and `ADMIN_PASSWORD=<new>` — see [Troubleshooting](Troubleshooting)
+1. Click it and authorise the application in Discord.
+2. Your Discord account is linked to your Raid Ledger profile; username and avatar are synced from Discord.
+3. If you arrived through an event invite link, the invite is carried through the Discord login and claimed for you afterwards.
 
-### Discord OAuth
+Members who already have a local account can link Discord later from their profile (and unlink it again). Steam can be linked from the profile too — see [Game Library and IGDB](Game-Library-and-IGDB).
 
-When the Discord plugin is configured, users can log in via Discord OAuth:
+### Local username and password
 
-1. Click **Login with Discord** on the login page
-2. Authorize the Discord application
-3. Your Discord account is linked to your Raid Ledger profile
+- The built-in admin account (`admin@local`) is created on first start; its password comes from the container's first-run output or `ADMIN_PASSWORD` — see [Getting Started](Getting-Started). Lost it? Restart once with `RESET_PASSWORD=true` — see [Troubleshooting](Troubleshooting).
+- When Discord login is configured the local form is tucked away behind **Sign in with username instead**; on a fresh install (no users yet) it is shown directly.
 
-Discord OAuth provides:
-- One-click login
-- Automatic username and avatar sync
-- Account linking between Discord and Raid Ledger
+### Links from Discord
 
-### Magic Links
+Buttons on the bot's replies and embeds (for example from `/events` or `/event create`) open the web app directly on the relevant page. They carry a short-lived link token (15 minutes); if you are not already signed in you sign in first and land on that page. Signing up from an event embed as a Discord user who has no account yet creates the account through Discord login and completes the signup automatically.
 
-Magic links provide passwordless navigation from Discord to the web app:
+## Sessions and Staying Signed In
 
-- When a user interacts with the bot (e.g., `/events`), embeds include a **magic link button**
-- Clicking the button opens the web app directly to the relevant page
-- Magic links contain a short-lived token (15-minute expiry)
-- For users already logged in, the link navigates seamlessly to the target page
+- After you sign in the app holds a short-lived (1 hour) access token and a secure, `httpOnly` refresh cookie. When the access token expires the app silently exchanges the cookie for a new one — an expired token never shows you a login screen.
+- The refresh cookie lasts **60 days by default** and slides forward on every use, so normal activity keeps you signed in indefinitely. Admins can change the session length (1–365 days) under **Admin → Settings → General → Site Settings**.
+- If your session does lapse and you signed in with Discord, the app makes one quiet Discord re-authorisation attempt before showing the login page.
+- **Log out** ends the session on that device only. Kicks, bans and deactivation revoke every session on every device at once.
+- Refresh tokens are rotated on every use and stored only as a hash; reusing an old token revokes the whole session family.
 
-> **Note:** Auto-authentication for users who are not already logged in is not yet implemented. Users who aren't logged in will be redirected to the login page. This is tracked as a planned improvement.
+## Roles
 
-## Sessions and Sign-In Persistence
+| Role | What it allows |
+|------|----------------|
+| **Admin** | Everything: settings, integrations and plugins, Discord configuration, backups, user management and moderation. |
+| **Operator** | Community management on top of member rights: start and steer community lineups and tiebreakers, cancel scheduling polls, see analytics and insights, remove a member's custom avatar, impersonate a member to see what they see. |
+| **Member** | Create events, sign up, vote in lineups and polls, manage their own profile, characters and game time. |
 
-Raid Ledger keeps you signed in across visits without forcing a daily re-login.
+Admins change a member's role under **Admin → Settings → General → User Management**.
 
-- **Short-lived access token + long-lived refresh:** after you sign in, the app holds a 1-hour access token plus a secure, `httpOnly` refresh cookie. When the access token expires the app silently exchanges the refresh cookie for a new one in the background — you never see a login screen for a merely-expired token.
-- **Session length:** the refresh cookie lasts **60 days by default** and slides forward on every use, so normal day-to-day activity keeps you signed in indefinitely. Admins can change this under **Admin → Settings → Session Length** (1–365 days).
-- **Silent Discord re-auth:** if your session does lapse and you originally signed in with Discord, the app makes one quiet Discord re-authorization attempt before showing the login screen — usually signing you straight back in with no clicks.
-- **Logging out** clears your session on that device immediately (other devices stay signed in). **Account deactivation** (e.g. leaving the Discord server) revokes every session on all devices at once.
-- **Security:** refresh tokens are rotated on every use and stored only as a hash on the server; reusing an old token immediately revokes the whole session family. The raw token never leaves the `httpOnly` cookie.
+## Moderation
 
-## User Roles
+From **User Management** an admin can also:
 
-| Role | Permissions |
-|------|------------|
-| **Admin** | Full access — manage settings, users, plugins, and all events |
-| **Operator** | Manage events, bindings, and community settings |
-| **User** | Create and sign up for events, manage own profile |
+- **Kick** — locks the member out (all sessions revoked) and optionally removes them from the Discord server. Their data is kept, and the kick can be undone.
+- **Ban** — locks the member out, optionally wipes their data, optionally removes them from Discord, and keeps them out even if they rejoin the server. Unbanning does not reactivate the account by itself.
+- **Reactivate** — brings a deactivated member back.
+- **Delete** — removes the account entirely. Members can also delete their own account from their profile.
 
-## Invite System
+Every action is recorded in the member's admin-action history. A kicked or banned member trying to sign in sees "Your account has been suspended".
 
-Admins can invite new users through:
-- The admin panel user management page
-- Discord `/invite` command (creates PUG slots with invite links)
+## Leaving the Discord Server
 
-## Setting Up Discord OAuth
+A member who leaves the Discord server is **deactivated** automatically: they stop receiving DMs, their upcoming signups are cancelled, and they disappear from the Players list. The bot notices when a DM to them fails and, as a backstop, runs a daily sweep (07:00 UTC) comparing the server's member list with the app. Rejoining the server reactivates them automatically unless they were banned; an admin can also reactivate them by hand.
 
-See [Discord Bot Setup](Discord-Bot-Setup) for full instructions on configuring Discord OAuth.
+## Invites
+
+- `/invite event:"Friday Raid" user:@someone` invites a Discord member to an event; leave `user` empty to generate a shareable invite link instead.
+- Invite links open a public page describing the event; claiming the slot requires signing in (Discord login carries the code through). See [Roster Management](Roster-Management) for how invited players fill roster slots.
 
 ## Next Steps
 
-- [Discord Bot Setup](Discord-Bot-Setup) — Configure Discord login
-- [Plugin System](Plugin-System) — Authentication plugins
-- [Getting Started](Getting-Started) — Initial setup
+- [Discord Bot Setup](Discord-Bot-Setup) — configure Discord login
+- [Plugin System](Plugin-System) — the Discord authentication plugin
+- [Getting Started](Getting-Started) — initial setup
