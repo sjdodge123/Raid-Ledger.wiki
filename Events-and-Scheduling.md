@@ -1,21 +1,28 @@
 # Events and Scheduling
 
-Events are the core of Raid Ledger. Create one-time or recurring events, manage signups, and keep your community organized.
+Events are the core of Raid Ledger. Create one-time or recurring events, run a poll when the date is undecided, manage signups, and let the Discord bot keep everyone in the loop.
 
 ## Creating Events
 
 ### From the Web App
 
-1. Navigate to the **Events** page
-2. Click the **Create Event** button (floating action button on mobile)
-3. Fill in the event details:
-   - **Title** — Event name
-   - **Game** — Select from the IGDB game catalog (optional)
-   - **Start Time / End Time** — When the event takes place
-   - **Max Attendees** — Limit signups (optional)
-   - **Roster Type** — Generic (headcount) or MMO (Tank/Healer/DPS slots)
-   - **Description** — Additional details (optional)
-   - **Recurrence** — Set up recurring events (weekly, biweekly, etc.)
+1. Open **Events** in the main navigation
+2. Click **Create Event** (a floating button on phones)
+3. Fill in the form, which is split into four sections:
+   - **Details** — Title, game (searched from the game library, optional) and description
+   - **When** — Date, start time and end time, plus an optional **Repeat** (weekly / biweekly / monthly) with a **Repeat Until** date
+   - **Roster** — Generic slots (a headcount) or MMO roles (Tank / Healer / DPS / Flex counts), optional bench slots, a max-attendees cap and the auto-unbench switch. See [Roster Management](Roster-Management).
+   - **Reminders** — which of the 24-hour, 1-hour and 15-minute reminders fire for this event (all on by default)
+4. Optionally turn on **Ephemeral voice channel for this event** to have the bot create a temporary voice room for it (and mark it private so only the roster can join). See [Ad-Hoc Voice Events](Ad-Hoc-Voice-Events).
+5. Click **Create Event**
+
+### Templates
+
+Your own event setups can be saved and reused:
+
+- **Save as Template** on the create form stores the title, game, duration, roster layout, max attendees, auto-unbench and recurrence under a name you choose
+- **Load template** on the next create form pre-fills everything; **Delete template** removes one
+- Templates are personal — each member sees only the templates they saved
 
 ### From Discord
 
@@ -25,92 +32,86 @@ Use the `/event create` slash command:
 /event create title:"Friday Night Raid" game:"World of Warcraft" time:"tonight 8pm"
 ```
 
-The bot supports natural language time parsing including:
-- "tonight 8pm"
-- "Friday 7:30pm"
-- "tomorrow at 6pm"
-- "next Wednesday 9pm EST"
+Options: `title` (required), `game`, `time`, `slots` (max attendees), `roster` (generic or MMO) and, for MMO rosters, `tanks` / `healers` / `dps` slot counts. The bot understands natural-language times such as "tonight 8pm", "Friday 7:30pm", "tomorrow at 6pm" or "next Wednesday 9pm EST". Times are read in your profile timezone, falling back to the community default.
 
-Time is interpreted using the user's timezone preference, the community default timezone, or Eastern Time as a fallback.
+`/events` lists the upcoming events; `/event plan` points you to the web planning form (below).
 
 ## Event Views
 
-### Events List
+### Events Page
 
-The events page shows upcoming events with:
-- Game name and cover art
-- Start time with relative countdown
-- Signup count vs max attendees
-- Creator name
-- Live status badge for ad-hoc voice events
+**Events** has four tabs — **Upcoming**, **My Events** (what you have signed up for), **Past** (completed sessions) and **Plans** (open planning polls) — plus a search box and a genre filter. Each card shows the game and cover art, the start time with a countdown, signups against the cap, the organizer and a **LIVE** badge for events that are in progress.
 
-### Calendar View
+### Calendar
 
-Toggle to calendar view to see events displayed across the month. Click any event for details.
+**Calendar** shows events across the month. **Filter by Game** splits the list into **Your Games** (games you follow or play) and **Other Games**, and the filter you pick is remembered. Days are shaded against your saved [game time](#game-time-your-weekly-availability): an event that fits your usual hours reads "Fits your schedule", one that does not reads "Overlaps with your game time". Click an event to open it.
 
 ### Event Detail
 
-The event detail page shows:
-- Full event information
-- Roster with role assignments
-- Signup/decline buttons
-- Description and game info
-- Links to the event creator's profile
+The event page shows the full description and game, the roster with role slots, the signup buttons, the organizer, and — while the event is live — who is in the voice channel. The organizer and admins also get **Edit Event**, **Reschedule**, **Cancel Event**, **Delete Event**, **Invite** and **Copy Event Link**, and can share the event to bound Discord channels. **Event Metrics** opens the attendance breakdown for that event (see [Analytics and Metrics](Analytics-and-Metrics)).
 
-## Recurring Events
+## Recurring Events (Series)
 
-Events can be set up with recurrence rules:
-- **Weekly**, **biweekly**, or **monthly** frequency
-- A recurrence end date (`until`) controls how far ahead instances are generated
-- Events in a recurrence group share the same recurrence group ID
-- Channel bindings can target an entire series via `/bind series:"Series Name"`
+An event created with a **Repeat** rule becomes a series:
 
-## Event Planning (Polls)
+- **Weekly**, **biweekly** or **monthly**, generated up to the **Repeat Until** date
+- Editing, cancelling or deleting an event in a series asks for a scope: **This event only**, **This and following events** or **All events in series**
+- A series badge on the event card and page marks its members
+- Channel bindings can target the whole series with `/bind series` — see [Channel Bindings](Channel-Bindings)
 
-Use `/event plan` in Discord or the web planning form to:
-1. Propose multiple candidate time slots
-2. Community members vote on preferred times
-3. The best time is automatically selected
+## Planning an Event with a Poll
 
-### Scheduling Poll page (unified composite)
+When you know *what* to play but not *when*, plan it instead of scheduling it. Click **Plan Event** from the Events page (`/events/plan`, or `/event plan` in Discord for the link):
 
-The scheduling poll page (`/community-lineup/:lineupId/schedule/:matchId`) is **one component with two entry points**:
+1. Fill in the same details, roster and reminder settings as a normal event, plus an **Event Duration**
+2. Under **Candidate Time Slots**, pick between 2 and 9 suggested times (or **Add Custom Time**). A "None of these work" option is included for voters.
+3. Under **Poll Settings**, choose the **Poll Duration** (1–72 hours) and the **Poll Mode** — **Standard** (the most-voted time wins) or **All or Nothing** (only a time everyone can make wins)
+4. Click **Start Poll** — the poll is posted to the bound Discord channel and listed under the **Plans** tab
 
-- **From a lineup match** (after the Decide phase): shows the 4-phase progress ribbon (Nominate → Vote → Decide → Schedule) and, when the lineup has multiple matches, a "Match N of M" badge plus a "Next: <game>" hint.
-- **Standalone** (the **Schedule a Game** button on /events): no phase ribbon — a "🗓 Scheduling Poll · started by you" badge with an operator-perspective subline ("You invited N members · X of N have voted on times so far").
+When the poll closes the winning time becomes a real event, everyone who voted for it is signed up automatically, and the poll card links to the event. The organizer can cancel the plan, or restart the poll with a new round if nothing won. Time suggestions on the form come from the community's saved game time.
 
-Both modes share the same layout:
+Scheduling polls that start from a [Community Lineup](Community-Lineup) match (with the group-availability heatmap and the pre-vote game-time check) are described on that page.
 
-- A sticky hero card at the top. Inside it, on one row: the game reference (cover + name — click it to open the game's detail page) on the left, and the submit button ("Submit my times" / "Lock this time" / "Change my times") on the right. The organizer also sees a **Cancel Poll** control and, when a minimum-vote threshold is set, a compact "X/Y voted · unlocks at majority" progress bar.
-- A **group-availability heatmap** auto-populated from each invited member's saved [Game Time](Events-and-Scheduling) profile availability — no per-poll re-painting. Click a cell to pre-fill a suggested time.
-- A **suggested-times** list: every member gets a **+ Vote** toggle per row; the organizer additionally gets a **Lock this time →** action per row (gated by the majority-vote threshold, with an early-lock confirmation) that creates/reschedules the event.
-- A **Suggest another time** field to add new candidate slots.
+## Rescheduling, Delaying and Cancelling
 
-Submitting your times marks you "done" for this poll; the hero shifts to a waiting state until the group finishes or the organizer locks a time.
+- **Reschedule** opens a modal with two paths: pick a **New Time** (and optionally a new duration), or **Poll for Best Time** to convert the event into a planning poll and let the community decide. Moving the time resets every signup to *pending*; attendees get a DM with **Confirm / Tentative / Decline** buttons and the roster shows who has re-confirmed.
+- **Delay** is the light-weight alternative for a slipping start. When an attendee presses **Running Late** on their reminder DM, the host is asked "Delay the event for everyone?" with **+15 min** / **+30 min** buttons. A delay shifts the start without resetting confirmations and sends a short notice instead of the full reschedule prompt.
+- **Cancel Event** soft-cancels with an optional reason; the Discord embed flips to a cancelled state and attendees are notified. **Delete Event** removes it and its Discord messages entirely.
+- Events that overrun keep going: while people are still in the event's voice channel the end time is extended automatically.
 
 ## Signups
 
-Users can set one of three signup statuses:
+Everyone picks one of three responses, on the web page or on the Discord embed's **Sign Up / Tentative / Decline** buttons:
 
-- **Signed Up** — Confirmed attendance
-- **Tentative** — Might attend (counted separately from confirmed)
-- **Declined** — Not attending (declining less than 23 hours before the event is tracked as a late cancel)
+- **Signed Up** — confirmed attendance; auto-allocated into a roster slot (or the bench when the roster is full)
+- **Tentative** — might attend; counted separately and can be displaced by a confirmed signup when slots run out
+- **Declined** — not attending
 
-### Bench Slots
+Signups on ended or cancelled events are refused. Organizers and admins can add, move and remove other members' signups. The full slot, bench, confirmation and PUG story is on [Roster Management](Roster-Management).
 
-"Bench" is a **roster slot role**, not a signup status. When creating an event with an MMO roster, organizers can allocate bench slots alongside Tank, Healer, DPS, Flex, and Player slots. Benched players are reserves who get promoted automatically when a main slot opens (if the event has **auto-unbench** enabled).
+## Game Time (your weekly availability)
 
-Admins can manage signups on behalf of other users.
+**Profile → Gaming → My Game Time** (`/profile/gaming/game-time`) is where you tell the community when you usually play:
+
+- Paint your typical week as availability blocks (drag to resize on desktop; tap-and-adjust blocks on phones), then **Save**
+- **Add Absence** blocks out a date range — presets **This weekend** / **Next week** or a **Custom** range, with an optional reason — so polls and heatmaps know you are away
+- Your signed-up events are drawn on the grid; the popover lets you **Confirm** a pending signup, **Leave** an event or open it
+- Availability is set once during onboarding and edited here; the pre-vote check on scheduling polls asks you to confirm it is still right
+
+Game time feeds the calendar's fit warnings, conflict warnings when creating events, planning-poll time suggestions and the group availability heatmap on [Community Lineup](Community-Lineup) scheduling polls.
 
 ## Discord Integration
 
-When the Discord bot is connected:
-- **Automatic announcements** — Events are announced in bound channels
-- **Embed updates** — Event embeds update in real-time as signups change
-- **Magic links** — Discord embeds include magic links for one-click web access
+When the bot is connected (see [Discord Bot Setup](Discord-Bot-Setup)):
+
+- **Announcements** — new events are posted to the channels bound to their game or series; organizers can also share to channels by hand
+- **Live embeds** — the announcement embed updates as signups, times and states change (scheduled, live, delayed, rescheduling, cancelled, ended)
+- **Discord scheduled events** — each event is mirrored as a native Discord scheduled event, renamed when the game is decided
+- **Buttons** — Sign Up / Tentative / Decline on the embed; Running Late and reschedule responses on DMs
 
 ## Next Steps
 
-- [Roster Management](Roster-Management) — Role assignments and slot management
-- [Ad-Hoc Voice Events](Ad-Hoc-Voice-Events) — Spontaneous events
-- [Notifications and Reminders](Notifications-and-Reminders) — Automated event reminders
+- [Roster Management](Roster-Management) — Slots, bench, confirmation and PUGs
+- [Notifications and Reminders](Notifications-and-Reminders) — What gets sent, and when
+- [Ad-Hoc Voice Events](Ad-Hoc-Voice-Events) — Ephemeral voice rooms and auto-detected sessions
+- [Community Lineup](Community-Lineup) — Voting on what to play, and scheduling polls
