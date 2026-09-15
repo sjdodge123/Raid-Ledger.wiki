@@ -7,7 +7,7 @@ Raid Ledger keeps a community informed without anyone having to chase people: re
 Every notification can go to up to three channels:
 
 - **In-App** — the bell in the web app (`/profile/notifications` lists them, with **Mark All Read**)
-- **Push** — a push notification on devices where you allowed it
+- **Push** — a column in the preference grid that is saved but **not delivered yet** (no device push sender ships today); leave it off
 - **Discord** — a DM from the bot, when the bot is connected and you are in the server
 
 ## Notification Preferences
