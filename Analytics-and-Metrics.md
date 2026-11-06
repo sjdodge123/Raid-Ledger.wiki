@@ -35,9 +35,9 @@ redirects here):
 
 - **Attendance Summary** and **Attendance Trends** over the selected period.
 - **Day-of-Week Activity**.
-- **Per-Game Breakdown** — attendance by game.
+- **Per-Game Breakdown** — attendance by game, with a **Late %** bar (Late is part of attendance; events without a voice channel never show as late).
 - **No-Show Patterns** with **Repeat Offenders**.
-- **Reliability Leaderboard** — the members who show up when they sign up.
+- **Reliability Leaderboard** — the members who show up when they sign up, with a sortable **Late** column.
 
 ## Per-Event Metrics
 
@@ -65,7 +65,7 @@ Every member's profile page carries a **Taste Profile** section:
 Game pages show the same axes for the game itself, aggregated from the
 community's play. The vectors, co-play graph and weekly intensity roll-up
 are refreshed by scheduled jobs (listed under **Admin → Settings → General
-→ Cron Jobs**); the profile fills in as members link Steam and attend
+→ Scheduled Jobs**); the profile fills in as members link Steam and attend
 events.
 
 Taste profiles feed the **Matches your taste** row and AI suggestions in
