@@ -44,7 +44,7 @@ Options: `title` (required), `game`, `time`, `slots` (max attendees), `roster` (
 
 ### Calendar
 
-**Calendar** shows events across the month. **Filter by Game** splits the list into **Your Games** (games you follow or play) and **Other Games**, and the filter you pick is remembered. Days are shaded against your saved [game time](#game-time-your-weekly-availability): an event that fits your usual hours reads "Fits your schedule", one that does not reads "Overlaps with your game time". Click an event to open it.
+**Calendar** shows events across the month. The **Filters** funnel in the calendar toolbar (a floating **Filters** button below 1024px, opening a bottom sheet) lets you hide games, listed as **Your Games** (games you follow or play) and **Other Games**, and switch calendar layers; **Clear all** shows everything again. Days are shaded against your saved [game time](#game-time-your-weekly-availability): an event that fits your usual hours reads "Fits your schedule", one that does not reads "Overlaps with your game time". Click an event to open it.
 
 ### Event Detail
 
@@ -57,6 +57,7 @@ An event created with a **Repeat** rule becomes a series:
 - **Weekly**, **biweekly** or **monthly**, generated up to the **Repeat Until** date
 - Editing, cancelling or deleting an event in a series asks for a scope: **This event only**, **This and following events** or **All events in series**
 - A series badge on the event card and page marks its members
+- **Join series** (beside **Sign Up**) signs you up for every night of the series at once; afterwards **Skip this night** declines a single night and **Leave series** takes you off the remaining nights (past nights stay as they are)
 - Channel bindings can target the whole series with `/bind series` — see [Channel Bindings](Channel-Bindings)
 
 ## Planning an Event with a Poll
@@ -94,7 +95,7 @@ Signups on ended or cancelled events are refused. Organizers and admins can add,
 **Profile → Gaming → My Game Time** (`/profile/gaming/game-time`) is where you tell the community when you usually play:
 
 - Paint your typical week as availability blocks (drag to resize on desktop; tap-and-adjust blocks on phones), then **Save**
-- **Add Absence** blocks out a date range — presets **This weekend** / **Next week** or a **Custom** range, with an optional reason — so polls and heatmaps know you are away
+- The **I'm away** panel blocks out a date range — **Add time away** with the quick ranges **This weekend** / **Next week** or a **Custom** range (From / To), with an optional reason — so polls and heatmaps know you are away
 - Your signed-up events are drawn on the grid; the popover lets you **Confirm** a pending signup, **Leave** an event or open it
 - Availability is set once during onboarding and edited here; the pre-vote check on scheduling polls asks you to confirm it is still right
 
