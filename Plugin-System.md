@@ -1,54 +1,82 @@
 # Plugin System
 
-Optional integrations ship as plugins. A plugin bundles a set of capabilities (a login method, a character importer, game content, scheduled jobs, AI features), the settings it needs, and an entry in the **Integrations** sidebar where you configure it. Plugins are installed and switched on from the admin panel; anything a plugin adds stays hidden until it is active.
+Optional integrations and game support ship as plugins. A plugin bundles a set of capabilities (a login method, a character importer, game content, hub tabs and widgets, scheduled jobs, AI features), the settings it needs, and usually an entry in the **Integrations** sidebar where you configure it. Anything a plugin adds stays hidden until it is active.
 
 ## Managing Plugins
 
-1. Go to **Admin → Settings → Integrations → Manage Plugins**.
-2. Each card shows the plugin's name, version, description and status.
-3. **Install** registers the plugin; **Activate** turns its features on; **Deactivate** turns them off without losing settings; **Uninstall** (with a confirmation) removes it.
-4. Configure credentials from the plugin's own page under **Integrations** (each active plugin adds one entry there).
+1. Go to **Admin → Settings → Integrations → Manage Plugins** (`/admin/settings/plugins`).
+2. Each card shows the plugin's name, version, author, description, capabilities, supported games, its **Integrations** (each marked *Configured* or *Not Configured*), what it **Adds to hubs**, and its **Setup** checklist.
+3. Use the buttons on the card:
 
-While a plugin is inactive, its web features and API routes are switched off (requests are refused, not just hidden), and its scheduled jobs do not run.
+| Status | Buttons |
+|--------|---------|
+| Not installed | **Install** — installs the plugin and switches it on |
+| Active | **Deactivate** — switches its features off; settings are kept |
+| Inactive | **Activate** or **Uninstall** (with a confirmation) |
 
-## Built-in Plugins
+A plugin must be deactivated before it can be uninstalled. Uninstalling deletes the settings the plugin owns.
+
+**Core** is built in: its card shows **Always on** and has no buttons — it cannot be deactivated or uninstalled.
+
+### While a plugin is inactive
+
+- Its web features, hub tabs and widgets disappear, and its API routes refuse requests (not just hide them).
+- Its scheduled jobs, log parsers and importers do not run.
+- Cleanup of data a user withdrew (for example, unlinking an account) still runs.
+
+### The Setup checklist
+
+Each plugin declares what an admin or players must do before it works — an admin setting, a server mod, a server secret, a Pelican egg or startup variable, a companion app, a Steam link, a Discord channel, or a manual step. The card shows a summary (*N steps left*, *Check setup*, *Ready* or *No setup needed*) and a status per step. Secrets are described by where they go, never shown. Details per plugin: [Game Hubs and Plugins](Game-Hubs-and-Plugins#the-setup-checklist).
+
+## Plugins
+
+| Plugin | What it adds | Configure under |
+|--------|--------------|-----------------|
+| **Core** (built in) | Hub tabs and widgets every hub can use, community hubs for any game, event-to-hub tagging, Gallery uploads, nightly Steam achievement refresh | Nothing to configure; Steam cards use **Integrations → Steam** |
+| **Discord Authentication** | Discord OAuth login and account linking | **Admin → Settings → Discord** (no Integrations entry) |
+| **World of Warcraft (Blizzard)** | Character import and sync, realm and instance data, boss/loot and dungeon quests, WoW guild hubs, LedgerLink exports, WoW: Forever guild widgets | **Integrations → Blizzard API** |
+| **AI Features** | AI chat with the Discord bot, AI discovery categories, AI-assisted suggestions | **Integrations → AI Features** |
+| **Pelican Panel** | Game servers from a self-hosted Pelican panel (status and schedules, read-only), game-server hubs, server schedules on the calendar, server status on event pages | **Integrations → Pelican Panel** |
+| **Valheim** | Server presence for Quick Play, character and map import, deaths, claim suggestions, Valheim hub tabs. Requires Pelican Panel | Pelican Panel server rows (mod token) |
+| **Baldur's Gate 3** | Campaign snapshots and session history from uploaded saves, Campaign tab, save pictures and screenshots in the Gallery | Nothing to configure; set up per hub |
 
 ### Discord Authentication
 
-Discord OAuth for logging in and linking accounts. Its settings — application Client ID, Client Secret and callback URL — are managed under **Admin → Settings → Discord → Authentication** rather than a separate Integrations entry. See [Discord Bot Setup](Discord-Bot-Setup) and [Authentication](Authentication).
+Its Client ID, Client Secret and callback URL live under **Admin → Settings → Discord** rather than an Integrations entry. See [Discord Bot Setup](Discord-Bot-Setup) and [Authentication](Authentication).
 
 ### World of Warcraft (Blizzard)
 
-Battle.net API integration for World of Warcraft (retail, Classic Era, Burning Crusade Classic, Wrath Classic and the anniversary edition).
-
-What it adds once active:
-
-- **Character import** — on your profile, import a character from Battle.net by name, realm and region instead of typing it in; refresh it later to pull current gear and spec.
-- **Realm and instance data** — realm lists for the import form, dungeon and raid lists for event setup.
-- **Boss encounters and loot** — encounter and loot tables for raid instances.
-- **Dungeon quests** — quest chains per instance, and a per-event quest-progress tracker for the roster.
-- **Scheduled refresh** — a job that keeps boss data current (visible under **Admin → Settings → General → Scheduled Jobs**).
-
-**Configuration:** **Admin → Settings → Integrations → Blizzard API** — enter a Battle.net Client ID and Client Secret and use **Test** to confirm they work.
+Supports retail and the Classic flavours, including WoW: Forever. Enter a Battle.net Client ID and Client Secret under **Integrations → Blizzard API**. Once active it adds character import on your profile, realm and instance lists for events, boss encounter and loot tables, a dungeon-quest tracker for event rosters, and a scheduled refresh of raid data (see **Admin → Settings → General → Scheduled Jobs**). Guild hubs, the LedgerLink addon and Forever characters: [WoW Forever Characters and LedgerLink](WoW-Forever-Characters-and-LedgerLink).
 
 ### AI Features
 
-Provider-agnostic language-model support for the app's AI features. Supported providers: Ollama (self-hosted), OpenAI, Anthropic Claude and Google Gemini; one is active at a time.
+Provider-agnostic: Ollama (self-hosted), OpenAI, Anthropic Claude or Google Gemini, one at a time. Pick a provider, enter its API key (or the Ollama URL), choose a model, test the connection and switch individual features on. Usage statistics are on the same page. See [Community Lineup](Community-Lineup) for AI game suggestions.
 
-What it adds once active:
+### Pelican Panel and Valheim
 
-- **AI chat** — a conversational DM interface with the Discord bot (feature toggle).
-- **Dynamic discovery categories** — AI-generated rows on the game browse page that an admin approves or rejects before they show (feature toggle).
-- AI-assisted suggestions elsewhere in the app, such as lineup game suggestions — see [Community Lineup](Community-Lineup).
+Connect your panel with a client API key, bind each server to a game-server hub, and add the Valheim mod for live presence, characters and the map. See [Valheim and Pelican Servers](Valheim-and-Pelican-Servers).
 
-**Configuration:** **Admin → Settings → Integrations → AI Features** — pick a provider, enter its API key (or the Ollama URL), choose a model, test the connection, and switch the individual features on. Usage statistics are shown on the same page.
+### Baldur's Gate 3
+
+Players upload saves (by dragging a file onto the hub or through the [Companion App](Companion-App)) and bind them to a campaign. See [Game Hubs and Plugins](Game-Hubs-and-Plugins#baldurs-gate-3).
+
+### Not plugins
+
+Some integrations are part of the core app and always listed under **Integrations**: IGDB / Twitch, Steam, ITAD, Co-Optimus and Calendar Sync. See [Game Library and IGDB](Game-Library-and-IGDB) and [Calendar Sync](Calendar-Sync).
 
 ## For Developers
 
-A plugin declares a manifest (id, name, version, capabilities, the settings keys it owns, the game slugs it applies to, and its Integrations entries) and implements one or more extension points: an auth provider / login method, a character-sync adapter, a content provider, a data enricher, a settings provider, or a cron registrar. Core features look adapters up from the plugin registry at runtime, so a game with no plugin simply has no character import or content.
+- **Manifests (api).** Each plugin registers a manifest with `PluginRegistryService.registerManifest(...)` from its module: id, name, version, capabilities, the settings keys it owns, its game slugs, its Integrations entries and (for hub plugins) a `hub` section. Manifests live in `api/src/plugins/<plugin>/` (AI's in `api/src/ai/`).
+- **Adapters (api).** Extension points (auth provider, character sync, content provider, game-server provider, log parser, cron registrar, …) are filled with `registerAdapter(extensionPoint, gameSlug, adapter, { ownerPluginId })`. `ownerPluginId` ties the adapter to the plugin's activate/deactivate, so core skips it while the plugin is off. Routes use `@RequirePlugin(slug)` with `PluginActiveGuard`; hub routes check the hub kind's owner instead.
+- **Web.** `registerPlugin(slug, badge)` returns a `PluginHandle`; every registration goes through it — `registerSlot`, `registerHubWidget`, `registerHubGameTab`, `registerHubModule`, `registerCalendarLayer`. Each plugin's `web/src/plugins/<plugin>/register.ts` is imported in `App.tsx`.
+- **Hub declarations.** Every hub widget, tab and behaviour is declared under exactly one plugin in `HUB_PLUGIN_MANIFESTS` (`packages/contract/src/plugin-hub-manifests.ts`); shared ones go under `core`. Each plugin also declares its `setup` requirements (`plugin-setup-requirements.ts`) — what is needed and where it goes, never a secret value.
+- **Ownership guards.** `web/src/plugins/hub-plugin-ownership.guard.test.ts` and `api/src/plugins/plugin-host/hub-ownership.guard.spec.ts` fail on any hub registration that is unowned, undeclared, or declared but never registered.
 
 ## Next Steps
 
-- [Discord Bot Setup](Discord-Bot-Setup) — configure the Discord integration
-- [Authentication](Authentication) — login methods
+- [Game Hubs and Plugins](Game-Hubs-and-Plugins) — hub kinds, tabs, widgets and roles
+- [Valheim and Pelican Servers](Valheim-and-Pelican-Servers) — game-server hubs
+- [WoW Forever Characters and LedgerLink](WoW-Forever-Characters-and-LedgerLink) — WoW guild hubs
+- [Companion App](Companion-App) — automatic uploads
+- [Calendar Sync](Calendar-Sync) — calendar integrations
 - [Configuration Reference](Configuration-Reference) — all settings
