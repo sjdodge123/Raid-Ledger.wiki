@@ -5,10 +5,12 @@ Quick Play events are events the bot creates on its own when people gather in a 
 ## How It Works
 
 1. **Voice monitoring** — the bot watches every voice channel that has a voice [channel binding](Channel-Bindings).
-2. **Game detection** — for each member in the channel the bot reads their Discord Rich Presence (or a `/playing` override) and resolves it against the game library.
+2. **Game detection** — for each member in the channel the bot reads their Discord Rich Presence (or a `/playing` override) and resolves it against the game library. Where a game server is connected (for example a Pelican-hosted Valheim server), players on the server count as well.
 3. **Threshold** — when a group of players on the same game reaches the binding's **Minimum players** (default 2), a Quick Play event is created for that game.
 4. **Live tracking** — while the session runs, joins and leaves update the roster and the event's voice attendance, exactly as they do for scheduled events.
 5. **Auto-close** — when that group's members have all left, a grace period (default 5 minutes) starts; if nobody comes back the event is finalised.
+
+A game has at most **one live Quick Play at a time across all voice channels**: players of that game in a second channel join the existing session instead of opening another.
 
 Quick Play never runs on top of a planned event: if a scheduled event for the same game is live in that voice channel, the bot leaves it alone and extends the scheduled event instead of opening a duplicate.
 
@@ -41,12 +43,13 @@ The override lasts 30 minutes or until cleared with `/playing` (no arguments). O
 
 - **General Lobby channels** get **one live message per channel**, posted to the server's announcement channel and edited in place as the room changes: a lead embed for the room plus one embed per game group. When the room empties the same message becomes the **session recap** — who was in voice, for how long, and what they played — even if no group ever cleared the threshold.
 - **Activity Monitor channels** get a compact **Quick Play card per event**: the roster, a link to the event, and while the session is live the game's co-op and sale badges. Members who were in the session but have left are shown ~~struck through~~ until the event closes.
+- **Quick Play Announcements** — if a text channel is bound as the game's Quick Play Announcements channel, every Quick Play card for that game (from a lobby or a monitor) posts there.
 - Every Quick Play event also exists on the web: it shows on the Events list and has an event page with the live voice roster and, afterwards, its attendance record.
 
 ## Running Long, Running Late
 
 - **Auto-extend** — any event (scheduled or Quick Play) whose voice channel is still busy at its end time is extended in 15-minute steps, up to a 12-hour ceiling, so attendance keeps being recorded.
-- **Orphan cleanup** — if the bot misses a leave (restart, network hiccup) an event could sit open forever; a sweep every 5 minutes force-closes any Quick Play event that ended more than 30 minutes ago.
+- **Orphan cleanup** — if the bot misses a leave (restart, network hiccup) an event could sit open forever; a sweep every 5 minutes force-closes any Quick Play event that ended more than 30 minutes ago. A live Quick Play that players are still in is spared, up to a 4-hour backstop past its end.
 - **Daily health check** — a **Quick Play health** job in **Admin → Settings → General → Scheduled Jobs** fails loudly if bound channels have gone quiet while nothing spawned, so a silent stall shows up as a failed job instead of a mystery.
 
 ## Related: LFG "Right Now"
