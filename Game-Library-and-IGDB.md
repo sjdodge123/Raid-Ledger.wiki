@@ -43,8 +43,9 @@ Below the rows is the full library with:
   for, plus a "players are looking" grid — see
   [Looking for Group](Community-Lineup#looking-for-group-lfg).
 
-Filters live in the URL, so a filtered view can be shared. On phones the
-filters collapse into a toolbar.
+Filters live in the URL, so a filtered view can be shared. At 1024px and
+up a **Filters** funnel opens an inline panel; below that a floating
+**Filters** button opens them in a bottom sheet.
 
 ### Game pages
 
@@ -52,6 +53,8 @@ Click a game to open its page:
 
 - **Want to Play** hearts the game (**Remove from List** takes it back).
   Games you have real playtime in are auto-hearted and labelled as such.
+  A separate notification **bell** beside the heart mutes the game's
+  notifications without touching the heart.
 - **Price** — best current price, an **On Sale** badge and **View on
   Steam** when IsThereAnyDeal is configured.
 - **Co-Op Support** — see [Co-op data](#co-op-data-co-optimus).
@@ -79,7 +82,7 @@ Lineup is nominating it offers **Nominate** instead.
 
 All integrations live under **Admin → Settings → Integrations**. Each has an
 enable toggle and a **Test** action; each background sync appears under
-**Admin → Settings → General → Cron Jobs**, where it can be run on demand.
+**Admin → Settings → General → Scheduled Jobs**, where it can be run on demand.
 
 ### IGDB / Twitch
 
@@ -130,7 +133,7 @@ downloadable-only. When a game has been synced:
 Setup is permission-first: enrichment stays off until an allowlisted
 user-agent (granted by the Co-Optimus site owner) is entered under
 **Integrations → Co-Optimus**. Once configured and verified with **Test**,
-co-op data syncs weekly (under **Data Sync** in Cron Jobs, or on demand). A
+co-op data syncs weekly (under **Data Sync** in Scheduled Jobs, or on demand). A
 separate "Show editorial prose" toggle (default off) controls whether
 Co-Optimus's written "The Co-Op Experience" blurb renders on game pages —
 leave it off unless prose reuse has been agreed.
