@@ -14,15 +14,17 @@ A `pg_dump` runs every night at 2 AM and stores compressed `.dump` files:
 
 Backups older than 30 days are automatically deleted.
 
+The same job also writes an **uploads archive** beside each dump (`raid_ledger_<timestamp>.uploads.tar`): a plain `tar` of `/data/uploads` — member uploads, hub media, feedback screenshots and branding. The newest 7 are kept. Restoring a backup in the app restores the **database only**; put uploads back by extracting the matching archive into `/data` while the app is stopped.
+
 ### Pre-Migration Snapshots
 
-Before every schema migration at container startup, a snapshot is saved:
+Every time the app starts (whether or not migrations are pending), a snapshot is saved before migrations run:
 
 ```
 /data/backups/migrations/
 ```
 
-Migration snapshots are not auto-rotated and should be cleaned up manually when no longer needed.
+Only the newest 10 snapshots are kept (pruned at startup and by the nightly job). Safety snapshots taken before an in-app restore or factory reset (`pre_restore_*`, `pre_factory-reset_*`) are never pruned — delete them by hand in **Admin → Settings → General → Backups**.
 
 ## Accessing Backups
 
@@ -67,7 +69,7 @@ Both development (`deploy_dev.sh --fresh`) and production (`deploy_prod.sh --fre
 - **Test restores periodically** — Verify your backups work by restoring to a test environment
 - **Copy critical backups off-server** — Docker volumes are local to the host; copy important backups to external storage
 - **Monitor disk space** — Daily backups accumulate; ensure sufficient disk space
-- **Keep migration snapshots** — Don't delete migration snapshots until you've verified the new schema works correctly
+- **Copy a migration snapshot off-server before an update** — only the newest 10 are kept, so a run of restarts can rotate out the one from before a bad update; the daily dumps are the fallback
 
 ## Next Steps
 
