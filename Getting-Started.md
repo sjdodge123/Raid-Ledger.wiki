@@ -68,20 +68,20 @@ Lost it? Start the container **once** with `RESET_PASSWORD=true` and `ADMIN_PASS
 
 ### Setup wizard
 
-On first login you are guided through a short wizard: secure the admin account (change the password, optionally link your Discord account), name your community and pick its timezone, and enable integrations. You can skip any step.
+On first login you are guided through a short wizard: secure the admin account (change the password, optionally link your Discord account), name your community and pick its timezone, then a guided **Discord** step that walks you through creating the Discord app, its sign-in links, the keys and bot token, and inviting the bot. You can skip any step; **Finish later** on the Discord step takes you to the Discord admin pages.
 
 ## Step 3: Connect Discord
 
 This lets your community sign in and powers the bot. All of it happens in the app — nothing goes in the container config. Full details: [Discord Bot Setup](Discord-Bot-Setup).
 
 1. In the [Discord Developer Portal](https://discord.com/developers/applications) create an application. On its **Bot** tab click **Reset Token** and copy the token; under **Privileged Gateway Intents** enable **Presence**, **Server Members** and **Message Content**.
-2. In Raid Ledger open **Admin Settings → Discord → Connection**, paste the bot token, save.
+2. In Raid Ledger open **Admin → Settings → Discord → Bot**, paste the bot token, save. (The setup wizard's Discord step covers the same ground.)
 3. Use the **invite URL shown on that page** to add the bot to your server (it requests exactly the permissions this version needs).
-4. Open **Admin Settings → Discord OAuth** and follow the in-app instructions so members can sign in with Discord.
+4. Open **Admin → Settings → Discord → Authentication** and follow the in-app instructions so members can sign in with Discord.
 
 **That is the whole setup.** Members sign in with Discord; `admin@local` stays as your break-glass account.
 
-> **Want to look around first?** Demo data can be installed (and removed) from the **Admin Panel**, so you can explore a fully populated community before wiring up Discord.
+> **Want to look around first?** Demo data can be installed (and removed) from **Admin → Settings → General → Demo Data**, so you can explore a fully populated community before wiring up Discord.
 
 ## Next Steps
 
