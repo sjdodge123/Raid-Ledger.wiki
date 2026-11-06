@@ -22,7 +22,7 @@ Slot counts are set per event (for example 2 Tanks, 3 Healers, 15 DPS, 2 Bench).
 
 Players can sign up from:
 
-- The event page — **Sign Up for Event**, with a role picker on MMO rosters and a character card when the game has characters
+- The event page — **Sign Up for Event**, with a role picker on MMO rosters and a character card when the game has characters; on a recurring event, **Join series** signs you up for every night (see [Events and Scheduling](Events-and-Scheduling#recurring-events-series))
 - The Discord announcement embed — **Sign Up / Tentative / Decline** buttons
 - A PUG invite link or DM
 
@@ -66,7 +66,7 @@ The reply groups players by role with slot counts (Tank 2/2), totals against max
 
 ### Attendance
 
-Attendance comes from Discord voice presence. While an event is live the event page shows who is in the voice channel; afterwards the **Event Metrics** page shows who attended, and organizers can correct a record to **Attended**, **No Show** or **Excused**. See [Analytics and Metrics](Analytics-and-Metrics).
+Attendance comes from Discord voice presence. While an event is live the event page shows who is in the voice channel; afterwards the **Event Metrics** page shows who attended (voice classes **Full**, **Partial**, **Late**, **Early Leaver**, **No-Show**), and organizers can correct a record to **Attended**, **No Show** or **Excused**. Joining voice more than a few minutes after the start counts as late — admins set the threshold with **Late after (minutes)** (0–60, default 5) under **Admin → Settings → Discord → Features**. See [Analytics and Metrics](Analytics-and-Metrics).
 
 ## Invites and PUGs
 
