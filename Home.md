@@ -29,7 +29,12 @@ Then open `http://<your-host>:8080/login`, choose **Sign in with username instea
 - [Roster Management](Roster-Management) — Role assignments and PUG invites
 - [Analytics and Metrics](Analytics-and-Metrics) — Track community engagement
 - [Notifications and Reminders](Notifications-and-Reminders) — Automated alerts
-- [Plugin System](Plugin-System) — Extend Raid Ledger
+- [Plugin System](Plugin-System) — Install, activate and configure plugins
+- [Game Hubs and Plugins](Game-Hubs-and-Plugins) — Hub pages for guilds, communities and game servers
+- [Valheim and Pelican Servers](Valheim-and-Pelican-Servers) — Game-server hubs and the Valheim plugin
+- [WoW Forever Characters and LedgerLink](WoW-Forever-Characters-and-LedgerLink) — Character sheets from the LedgerLink addon
+- [Companion App](Companion-App) — Desktop app that uploads addon exports, saves and screenshots
+- [Calendar Sync](Calendar-Sync) — Busy time, sign-ups and a subscribe link for your calendar
 - [Authentication](Authentication) — Login methods and Discord OAuth
 
 ### Operations
