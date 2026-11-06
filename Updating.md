@@ -50,8 +50,10 @@ No manual intervention is needed for database schema updates.
 
 | Tag | Description |
 |-----|-------------|
-| `main` | Latest stable release from the main branch |
-| `sha-xxxxxxx` | Specific commit build |
+| `stable` | The newest version release — moves only when a new `vX.Y.Z` is published |
+| `X.Y.Z` / `X.Y` | A specific version release (e.g. `1.1.0`, `1.1`) |
+| `main` | Latest build of the main branch, rebuilt on every merge |
+| `<sha>` | A specific commit build (the 7-character short commit hash, no prefix) |
 
 ## Rollback
 
@@ -64,7 +66,7 @@ If an update causes issues:
 ```bash
 docker run -d --name raid-ledger -p 8080:80 \
   -v raid-ledger-data:/data \
-  ghcr.io/sjdodge123/raid-ledger:sha-<previous-commit>
+  ghcr.io/sjdodge123/raid-ledger:<previous-commit-sha>   # or a version tag, e.g. 1.0.0
 ```
 
 ## Next Steps
