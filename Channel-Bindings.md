@@ -1,19 +1,20 @@
 # Channel Bindings
 
-A channel binding tells the bot what a Discord channel is for: where to announce events for a game or series, which voice channels to watch for [Quick Play](Ad-Hoc-Voice-Events) sessions and attendance, and which forum hosts the LFG board. Bindings are created with `/bind` in Discord or from **Admin → Settings → Discord → Channels**; both describe the same settings in the same words.
+A channel binding tells the bot what a Discord channel is for: where to announce events for a game or series, which voice channels to watch for [Quick Play](Ad-Hoc-Voice-Events) sessions and attendance, and which forum hosts the LFG board. Bindings are created with `/bind` in Discord or from **Admin → Settings → Discord → Channels**; both describe the same settings in the same words. (When **Admin → Settings → Discord → Channel automation** is switched on, the bot can also create, bind and archive game channels on its own.)
 
 ## Binding Purposes
 
-The purpose follows from the channel type and whether a game is attached — you never pick it separately in Discord.
+The purpose follows from the channel type and whether a game is attached. The one choice you make is for a text channel: `/bind purpose:` (or the form's **Purpose** select) picks **Announcements** (the default) or **Quick Play Announcements**.
 
 | Channel | Game | Purpose | What it does |
 |---------|------|---------|--------------|
 | Text | Yes | **Announcements** | Events for that game are announced here. |
+| Text | Yes | **Quick Play Announcements** | Every Quick Play session of that game, from any voice channel, posts its card here. One channel per game; not for a series. |
 | Voice | Yes | **Activity Monitor** | The channel is watched for that game; everyone in it counts toward the game's Quick Play threshold and attendance. |
 | Voice | No | **General Lobby** | The channel is watched for any game; players are grouped by what Discord says they are playing. |
 | Forum | — | **LFG board** | The forum the bot posts one thread per forming LFG group into. |
 
-The pairs are enforced: a text channel can only carry announcements, a voice channel can only be a monitor or a lobby (and a monitor always needs a game), and a forum can only be the LFG board. A voice monitor that somehow lost its game shows an **Inert** badge on the Channels page with a one-click fix.
+The pairs are enforced: a text channel can only carry announcements (event or Quick Play), a voice channel can only be a monitor or a lobby (and a monitor always needs a game), and a forum can only be the LFG board. A voice monitor that somehow lost its game shows an **Inert** badge on the Channels page with a one-click fix.
 
 ## Creating Bindings
 
@@ -31,6 +32,7 @@ Options:
 - `game` — game name, with autocomplete from the game library
 - `series` — an event series (recurring event); see below
 - `event` — a specific event; see "Per-event overrides"
+- `purpose` — text channels only: **Announcements** or **Quick Play Announcements**
 
 The reply confirms the binding, its purpose and its current settings, and warns you if it **replaced** an existing binding on another channel. Adding a second Activity Monitor to a voice channel that already has one asks you to confirm first.
 
@@ -53,7 +55,7 @@ A voice channel bound to a series does not assume the series' game — a variety
 /bind event:"Friday Raid" channel:#other-voice      # move the event's voice channel
 ```
 
-You need permission to edit the event (its creator, or an operator/admin). `/unbind event:"Friday Raid"` clears the override.
+You need permission to edit the event (its creator, or an operator/admin). Channel binds (without `event`) need a linked Raid Ledger operator or admin account, and `/bind` / `/unbind` are hidden from members without **Manage Server** by default. `/unbind event:"Friday Raid"` clears the override.
 
 ### From the admin panel
 
@@ -94,7 +96,7 @@ The same page also sets the **Default Voice Channel** (used for Discord Schedule
 
 ## The LFG Board Forum
 
-Turn on **Enable LFG board** under **Admin → Settings → Discord → Features** and the bot creates and manages a forum channel itself: one thread per forming group that members can +1 to join, the forum locked to bot-only posts (replies stay open). Bind an existing forum with `/bind channel:#your-forum` only if you want the board to live in a forum you already have.
+Turn on **Enable LFG board** under **Admin → Settings → Discord → Features** and the bot creates and manages a forum channel itself: one thread per forming group that members can +1 to join, the forum locked to bot-only posts (replies stay open). To use a forum you already have instead, bind it on **Admin → Settings → Discord → Channels**, where a forum can only take the **LFG Board** purpose (`/bind` itself accepts only text and voice channels).
 
 ## Next Steps
 
