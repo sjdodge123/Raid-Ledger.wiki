@@ -28,13 +28,15 @@ Raid Ledger includes a built-in Discord bot that provides slash commands, event 
 
 ## Step 3: Configure in Raid Ledger
 
+On a new install the admin setup wizard's **Discord** step walks you through Steps 1–4 with live checks of the keys, token and privileged intents. To do it by hand, or later:
+
 1. Log in to Raid Ledger as an admin
-2. Go to **Admin Settings → Discord → Connection**, paste the **bot token** from Step 2, and save. (The token lives in the app's encrypted settings — there is no environment variable for it.)
-3. Go to **Admin Settings → Discord OAuth** and enter the **Client ID** and **Client Secret** from Step 1 so members can sign in with Discord.
+2. Go to **Admin → Settings → Discord → Bot**, paste the **bot token** from Step 2, and save. (The token lives in the app's encrypted settings — there is no environment variable for it.)
+3. Go to **Admin → Settings → Discord → Authentication** and enter the **Client ID** and **Client Secret** from Step 1 so members can sign in with Discord.
 
 ## Step 4: Invite the Bot to Your Server
 
-Use the **invite URL shown on the Connection page**. Do not hand-build an OAuth2 URL: the one the app generates is derived from the application's own required-permission list, so it always requests exactly what the current version needs. Discord grants a bot's permissions at install time — if the Connection page later reports a missing permission, open the invite URL again and re-authorise; the bot keeps its channel bindings.
+Use the **invite URL shown on the Bot page**. Do not hand-build an OAuth2 URL: the one the app generates is derived from the application's own required-permission list, so it always requests exactly what the current version needs. Discord grants a bot's permissions at install time — if the Bot page later reports a missing permission, open the invite URL again and re-authorise; the bot keeps its channel bindings.
 
 For reference, the permissions and intents it asks for:
 
@@ -42,7 +44,8 @@ For reference, the permissions and intents it asks for:
 
 | Permission | Reason |
 |------------|--------|
-| **Manage Roles** | Assign roles based on event participation |
+| **Manage Roles** | Grant and remove the automatic per-game roles |
+| **Kick Members** | Remove a player from the server via User Management |
 | **Manage Channels** | Create and configure event channels |
 | **Create Instant Invite** | Generate invite links for events |
 | **View Channels** | Read channel lists and voice states |
@@ -55,10 +58,14 @@ For reference, the permissions and intents it asks for:
 | **Manage Events** | Manage Discord scheduled events |
 | **Create Events** | Create Discord scheduled events |
 | **Connect** | Join voice channels for activity monitoring |
+| **Manage Threads** | Manage LFG board forum posts |
+| **Create Public Threads** | Create LFG board forum posts |
+| **Send Messages in Threads** | Post in LFG board threads |
+| **Pin Messages** | Pin the "Join Raid Ledger" sign-in post |
 
 ### Required Gateway Intents
 
-All eight intents below must be enabled. The three marked **Privileged** must also be toggled on in the Discord Developer Portal under **Bot > Privileged Gateway Intents**.
+All nine intents below must be enabled. The three marked **Privileged** must also be toggled on in the Discord Developer Portal under **Bot > Privileged Gateway Intents**.
 
 | Intent | Privileged | Reason |
 |--------|-----------|--------|
@@ -70,10 +77,11 @@ All eight intents below must be enabled. The three marked **Privileged** must al
 | Guild Scheduled Events | No | Discord scheduled event sync |
 | Direct Messages | No | DM reminders and no-show notifications |
 | Message Content | **Yes** | Command parsing and event embeds |
+| Guild Message Reactions | No | Reactions in the thread mirror |
 
 ## Available Slash Commands
 
-Once the bot is connected, the following slash commands are available:
+Once the bot is connected, the following slash commands are available. `/bind` and `/unbind` are hidden from members without **Manage Server** by default, and the bot only accepts them from a linked Raid Ledger operator or admin (the event options also accept the event's creator).
 
 | Command | Description |
 |---------|-------------|
@@ -86,6 +94,8 @@ Once the bot is connected, the following slash commands are available:
 | `/unbind` | Remove a channel binding |
 | `/bindings` | List all active channel bindings |
 | `/playing` | Manually set your current game |
+| `/lfg` | Raise a hand for a game, or list the groups you are already in |
+| `/lfg-leave` | Leave an LFG you're in |
 | `/help` | List all available bot commands |
 
 ### `/event create`
@@ -131,6 +141,7 @@ Options:
 - `channel` — Target channel (defaults to current channel); supports text and voice channels
 - `series` — Bind to an entire recurrence group instead of a single game
 - `event` — Override the notification channel or game for a specific event
+- `purpose` — For a text channel: **Announcements** (the default) or **Quick Play Announcements** (see [Channel Bindings](Channel-Bindings))
 
 When used with the `event` option, `/bind` lets the event creator (or an admin/operator) reassign an event to a different channel or game.
 
@@ -153,7 +164,7 @@ Run `/playing` without arguments to clear the override.
 ## Troubleshooting
 
 - **Commands not showing up:** It can take up to an hour for slash commands to propagate. Try restarting the container.
-- **Bot not responding:** Check that the token is saved under **Admin Settings → Discord → Connection** and the bot shows online in your server.
+- **Bot not responding:** Check that the token is saved under **Admin → Settings → Discord → Bot** and the bot shows online in your server.
 - **Permission errors:** Ensure the bot has the required permissions listed above.
 
 ## Next Steps
