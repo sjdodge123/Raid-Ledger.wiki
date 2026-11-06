@@ -44,8 +44,8 @@ docker run -d --name raid-ledger -p 8080:80 -v raid-ledger-data:/data \
 
 - Discord can take up to 1 hour to propagate new slash commands
 - Restart the container to re-register commands
-- Verify the bot token is saved under **Admin Settings → Discord → Connection**
-- Check that the bot has the **Use Application Commands** permission
+- Verify the bot token is saved under **Admin → Settings → Discord → Bot**
+- Check that members have Discord's **Use Application Commands** permission in that channel (a server or channel permission for people; the bot does not request it)
 
 ### Bot Not Responding
 
