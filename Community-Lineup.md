@@ -192,8 +192,9 @@ On the poll page:
 - **Lock this time →** creates the event (or moves the linked event when
   the poll is a reschedule), signs every voter up and hearts the game for
   them. Locking before a majority asks for confirmation.
-- Organizer tools: **Remind Voters**, **Add Participants**, **Cancel Poll**
-  (with a reason).
+- Organizer tools: **Remind Voters**, **Rally** (nudge the members who
+  have not voted), **Add Participants**, **Remove Participant**, **Cancel
+  Poll** (with a reason).
 - Finished polls show a read-only banner: **Time confirmed** (with **Open
   the event**), **Poll cancelled**, or **Poll expired**.
 
@@ -261,8 +262,9 @@ raise a hand on a game and the app tells them when enough people are in.
 
 - **Raise a hand** from the LFG chip on a game card or the **Looking for
   group** toggle on a game page, or with `/lfg game:<name> urgency:<when>`
-  in Discord. Urgency is **this week** (the hand lasts 14 days) or **right
-  now** (30 minutes or 1 hour, with its own countdown).
+  in Discord. Urgency is **This week** (the hand lasts 7 days), **Tonight**
+  (until 4 a.m. community time) or **Right now** (30 minutes or 1 hour,
+  with its own countdown). `/lfg-leave` lowers your hand from Discord.
 - The **Games** page shows a "players are looking" grid and a filter chip;
   each game page carries a banner linking to its group.
 - The **group page** (`/lfg/<game>`) shows who is in ("N looking · needs
@@ -277,7 +279,7 @@ raise a hand on a game and the app tells them when enough people are in.
 - Two **right now** hands spawn a public voice event immediately, no poll.
   Signing up for an event for that game clears your hand; hands expire on
   their own.
-- **Discord board**: **Admin → Settings → Discord → Connection → Enable LFG
+- **Discord board**: **Admin → Settings → Discord → Features → Enable LFG
   board** makes the bot create and manage a forum channel where every
   forming group gets a post (LFG at one hand, upgraded to LFM at two).
   Posting is bot-only; replies stay open.
