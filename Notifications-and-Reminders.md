@@ -18,7 +18,7 @@ Every notification can go to up to three channels:
 |------|------------------|
 | Event Reminders | The 24-hour / 1-hour / 15-minute reminders before events you signed up for |
 | New Events | An event is created for a game you follow |
-| Subscribed Games | Activity for games you subscribed to |
+| Subscribed Games | Activity for games you follow |
 | Event Rescheduled | An event you are on moves to a new time |
 | Event Cancelled | An event you are on is cancelled |
 | Slot Vacated | A full event you could fill has lost a player |
@@ -29,8 +29,11 @@ Every notification can go to up to three channels:
 | Post-Event Follow-Ups | Follow-up prompts after an event ends |
 | Community Lineup | Lineup phases, vetoes and tiebreakers — see [Community Lineup](Community-Lineup) |
 | LFG group forming / LFG player invites | Looking-for-group activity — see [Community Lineup](Community-Lineup) |
+| Group posts / Group events | A leader posts an update in, or an event is tagged to, a group (hub) you belong to |
+| Hub proposals / Hub proposal decisions | Someone proposes a community hub (staff), or your proposal is approved or rejected |
+| Character claim suggestions | A Valheim character on a server looks like yours |
 
-Delay, running-late, recruitment, role-gap and no-show notices are always sent through your enabled channels; system and moderation notices are in-app only. Event times in DMs and in the app are shown in your profile timezone (**Profile → Preferences**).
+Delay, running-late, recruitment, role-gap and no-show notices are always sent through your enabled channels; system and moderation notices are in-app only. Each game page also has its own notification **bell** beside the heart: muting it silences that game's notifications without un-hearting it. Event times in DMs and in the app are shown in your profile timezone (**Profile → Preferences**).
 
 ## Before the Event
 
@@ -92,6 +95,7 @@ Scheduling-poll notices — the organizer alert when a poll reaches its minimum 
 - Announcement embeds in bound channels update in place as signups, times and states change; cancellations flip the embed to a cancelled state
 - Which channel an event announces to is decided by [channel bindings](Channel-Bindings) — a game-bound channel, a series binding, or a per-event override set with `/bind event`
 - A member who leaves the Discord server stops receiving DMs and is dropped from upcoming signups; rejoining restores them
+- Admins can switch on a **weekly digest** posted to a chosen channel on a chosen day and hour (**Admin → Settings → Discord → Features → Enable weekly digest**)
 
 ## Next Steps
 
