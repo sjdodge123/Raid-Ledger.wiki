@@ -21,14 +21,14 @@ Members who already have a local account can link Discord later from their profi
 
 ### Links from Discord
 
-Buttons on the bot's replies and embeds (for example from `/events` or `/event create`) open the web app directly on the relevant page. They carry a short-lived link token (15 minutes); if you are not already signed in you sign in first and land on that page. Signing up from an event embed as a Discord user who has no account yet creates the account through Discord login and completes the signup automatically.
+Buttons on the bot's replies and embeds (for example from `/events` or `/event create`) open the web app directly on the relevant page. They carry a short-lived link token (15 minutes); if you are not already signed in you sign in first and land on that page. Signing up from an event embed as a Discord user who has no account yet creates the account through Discord login and completes the signup automatically. Some buttons (for example **View games** on the LFG board) carry a personal sign-in link instead; it works once, and a used or expired one shows "Invalid or expired sign-in link". Admins can also have the bot post and pin a **Join Raid Ledger** sign-in button in a chosen channel — see [Discord Bot Setup](Discord-Bot-Setup).
 
 ## Sessions and Staying Signed In
 
-- After you sign in the app holds a short-lived (1 hour) access token and a secure, `httpOnly` refresh cookie. When the access token expires the app silently exchanges the cookie for a new one — an expired token never shows you a login screen.
+- After you sign in the app holds a short-lived (1 hour) access token in memory only (it is never written to browser storage) and a secure, `httpOnly` refresh cookie. When the access token expires the app silently exchanges the cookie for a new one — an expired token never shows you a login screen.
 - The refresh cookie lasts **60 days by default** and slides forward on every use, so normal activity keeps you signed in indefinitely. Admins can change the session length (1–365 days) under **Admin → Settings → General → Site Settings**.
 - If your session does lapse and you signed in with Discord, the app makes one quiet Discord re-authorisation attempt before showing the login page.
-- **Log out** ends the session on that device only. Kicks, bans and deactivation revoke every session on every device at once.
+- **Log out** ends the session on that device only. Kicks, bans, deactivation and a password change revoke every session on every device at once (after a password change the device you changed it on gets a fresh session).
 - Refresh tokens are rotated on every use and stored only as a hash; reusing an old token revokes the whole session family.
 
 ## Roles
